@@ -1,5 +1,7 @@
 # GitHub Copilot Token Report
 
+<img src="assets/app-icon.png" alt="Copilot Token Report 專案圖示：對話框與用量長條圖" width="96" height="96">
+
 本專案移植自 [microsoft/ghc-cli-dashboard](https://github.com/microsoft/ghc-cli-dashboard)，將 GitHub Copilot CLI 用量儀表板改製為 .NET 桌面工具，方便在 Windows 上直接檢視本機用量資料。除了用量報表，也可從「任務明細」開啟工作階段 (Session) 的對話內容。
 
 程式直接讀取 Copilot CLI 儲存在本機的資料，無須啟動網頁伺服器或上傳資料。
@@ -52,7 +54,7 @@ $env:COPILOT_HOME = 'D:\CopilotData'
 
 ## 開發與建置
 
-開發與建置需要 .NET 10 SDK；在 Windows 上執行程式時，另需安裝 WebView2 執行階段 (Runtime)。
+開發與建置需要 .NET 10 SDK；在 Windows 上執行程式時，需具備 WebView2 執行階段 (Runtime)。Windows 11 已預裝，多數 Windows 10 裝置也已具備，通常無須另行安裝。
 
 在專案目錄執行：
 
@@ -74,4 +76,20 @@ dotnet publish .\ghc-token-report.csproj -c Release -r win-x64 --self-contained 
 
 輸出位置為 `publish\win-x64\ghc-token-report.exe`。
 
-自封式發佈會包含 .NET 執行階段，因此使用者無須另行安裝 .NET，但仍需安裝 WebView2 執行階段。
+更新此執行檔時，請先關閉正在執行的程式，再重新執行上述發佈命令。命令會重新建置並覆寫輸出檔案，包含最新程式碼、內嵌介面與圖示。單獨執行 `dotnet publish` 不會使用上述指定的輸出目錄。
+
+自封式發佈會包含 .NET 執行階段，因此使用者無須另行安裝 .NET。程式仍依賴 WebView2 執行階段；Windows 11 已預裝，多數 Windows 10 裝置也已具備，僅在缺少時才需至 [Microsoft 官方網站](https://developer.microsoft.com/microsoft-edge/webview2/consumer/)下載並安裝。
+
+### 發佈設定管理建議
+
+若要讓 clone 專案的開發者共用發佈設定，建議使用 .NET 內建的發佈設定檔 (`.pubxml`)，並納入版本控制。目前專案尚未提供此設定檔，請先使用上方的完整發佈命令。
+
+可新增 `Properties/PublishProfiles/Windows-x64.pubxml`，集中設定 `RuntimeIdentifier` 為 `win-x64`、`SelfContained`、`PublishSingleFile` 與 `EnableCompressionInSingleFile` 為 `true`，以及 `PublishDir` 為 `$(MSBuildProjectDirectory)/publish/win-x64/`。完成設定後，在專案目錄執行：
+
+```powershell
+dotnet publish -c Release -p:PublishProfile=Windows-x64
+```
+
+VS Code 的發佈工作也可改用同一條命令，避免重複維護參數。單獨執行 `dotnet publish` 不會自動選取此設定檔。
+
+`.csproj` 適合保留圖示與內嵌資源等專案共用設定；Windows 專用的發佈選項則集中在 `.pubxml`。若日後需要壓縮封裝、計算雜湊或複製附件，再加入 `.ps1` 或 `.bat`，由腳本呼叫同一份發佈設定檔即可。

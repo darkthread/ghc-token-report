@@ -6,7 +6,16 @@ sealed class DesktopApp : DesktopAppBase
 {
     protected override string AppId => "CopilotTokenReport";
     protected override string Title => "Copilot Token Report";
-    protected override void ConfigureWindow(PhotinoWindow window) => window.SetSize(1280, 850).SetMinSize(680, 450);
+    protected override void ConfigureWindow(PhotinoWindow window)
+    {
+        Directory.CreateDirectory(AppDataPath);
+        var iconPath = Path.Combine(AppDataPath, "app-icon.ico");
+        using (var resource = typeof(DesktopApp).Assembly.GetManifestResourceStream("app-icon.ico")
+            ?? throw new InvalidOperationException("The embedded application icon is missing."))
+        using (var file = File.Create(iconPath))
+            resource.CopyTo(file);
+        window.SetIconFile(iconPath).SetSize(1280, 850).SetMinSize(680, 450);
+    }
 
     protected override async Task<object?> HandleAsync(string action, JsonElement payload, CancellationToken token) => action switch
     {
