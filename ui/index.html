@@ -92,7 +92,7 @@ dialog p[role=alert]{color:var(--err)}
 @media (prefers-reduced-motion:reduce){.spin svg{animation:none}}
 </style></head>
 <body><div id="app">
-<header><strong>{{t('Copilot Token Report')}}</strong>
+<header><strong>{{t('Copilot Token Report')}} Ver 0.9b</strong>
 <template v-if="loaded && !empty">
 <span class="select" :title="t('Ranges count back from the latest exported date ({date}), not from today.',{date:latestDay})"><select :aria-label="t('Date range')" :value="report.dateFilter" @change="callReport('setDateFilter',$event.target.value)"><option v-for="[value,key] in dateOptions" :value="value">{{t(key)}}</option></select><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span>
 <span class="seg" role="radiogroup" :aria-label="t('Chart metric')"><label v-for="[value,key] in metricOptions"><input type="radio" name="metric" :value="value" :checked="report.metric===value" @change="callReport('setMetric',value)"><span>{{t(key)}}</span></label></span>
