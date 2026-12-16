@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@title_html@@</title>
+<script src="app://localhost/plotly.min.js"></script>
+<script src="app://localhost/i18n.js"></script>
+<script src="app://localhost/i18n.zh-TW.report.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --accent: #005fb8; --accent-dark: #005fb8; --accent-fill: #005fb8; --on-accent: #ffffff; --good: #1a7f37; --warn: #9a6700;
+    --bg: #f8f8f8; --card-bg: #ffffff; --border: #e5e5e5; --text: #1f1f1f; --muted: #6b6b6b;
+    --surface-2: #f3f3f3; --hover: #e8e8e8; --row-hover: #f5f8fc; --input-bg: #ffffff;
+    --accent-soft: #e8f1fb; --accent-soft-border: #b9d4f0; --info-bg: #ededed; --info-bg-hover: #dedede;
+    --insight-bg: #eef5fc; --insight-ink: #0b3d6e; --warn-bg: #fff8e6; --warn-ink: #6b4d00; --good-bg: #edf9f0; --good-ink: #14532d;
+    --coverage-confirmed: #0072b2; --coverage-missing: #e69f00; --coverage-unknown: #8c959f;
+    --shadow: none;
+  }
+  /* Dark palette follows the VS Code dark workbench used by the session viewer. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --accent: #4daafc; --accent-dark: #6cb6ff; --accent-fill: #0078d4; --on-accent: #ffffff; --good: #89d185; --warn: #e0b44c;
+    --bg: #181818; --card-bg: #1f1f1f; --border: #333333; --text: #e0e0e0; --muted: #9d9d9d;
+    --surface-2: #262626; --hover: #2f3336; --row-hover: #252a30; --input-bg: #181818;
+    --accent-soft: #1c2b3c; --accent-soft-border: #2c4a6b; --info-bg: #2a2a2a; --info-bg-hover: #3a3a3a;
+    --insight-bg: #17283a; --insight-ink: #bcd9f7; --warn-bg: #2e2614; --warn-ink: #f0d58a; --good-bg: #16291b; --good-ink: #a6e0b0;
+    --coverage-confirmed: #56b4e9; --coverage-missing: #e69f00; --coverage-unknown: #6e7681;
+  }
+  * { box-sizing: border-box; }
+  button, input, select { color: var(--text); }
+  input[type=checkbox] { accent-color: var(--accent-fill); }
+  body {
+    font-family: "Segoe UI Variable", "Segoe UI", -apple-system, Roboto, sans-serif;
+    margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero {
+    background: var(--card-bg); padding: 20px 32px 14px; border-bottom: 1px solid var(--border);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 26px; font-weight: 650; letter-spacing: -0.01em; }
+  .hero .subtitle { color: var(--muted); margin: 0; font-size: 13px; }
+  .nav-pills {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px;
+  }
+  .nav-pills a {
+    color: var(--accent-dark); text-decoration: none; font-size: 13px; font-weight: 600;
+    padding: 6px 12px; border-radius: 6px; background: var(--surface-2);
+    border: 1px solid var(--border); transition: background 0.15s;
+  }
+  .nav-pills a:hover { background: var(--accent-soft); }
+  .page { padding: 20px 32px 48px; max-width: 1600px; margin: auto; }
+  h2 { font-size: 16px; margin: 0 0 2px; }
+  .section { margin-bottom: 8px; scroll-margin-top: 14px; }
+  .section-head { display: flex; align-items: baseline; gap: 10px; margin: 28px 0 10px; }
+  #sec-overview > .section-head { margin-top: 0; }
+  .section-head h2 { font-size: 20px; font-weight: 600; }
+  .section-desc { color: var(--muted); font-size: 13px; margin: 0 0 16px; max-width: 780px; }
+  .trend-heading { justify-content: space-between; flex-wrap: wrap; }
+  .trend-heading .trend-toggle { margin: 0; }
+  .layout { display: flex; gap: 24px; align-items: flex-start; }
+  .sidebar-shell { flex: 0 0 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 14px; max-height: calc(100vh - 28px); }
+  .sidebar { min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+  .layout.sidebar-collapsed .sidebar { display: none; }
+  .side-panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
+  .side-panel h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); }
+  /* Each filter group collapses to its heading, which then shows how many items are selected. */
+  .panel-toggle { display: flex; align-items: center; gap: 6px; width: 100%; margin: -4px 0; padding: 4px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .panel-title { flex: 1; }
+  .panel-count { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .panel-chevron { width: 12px; height: 12px; flex: none; background: currentColor; color: var(--muted); transition: transform 0.15s;
+    clip-path: polygon(30% 20%, 75% 50%, 30% 80%, 22% 70%, 55% 50%, 22% 30%); transform: rotate(90deg); }
+  .panel-toggle[aria-expanded="false"] .panel-chevron { transform: none; }
+  .panel-body { margin-top: 10px; }
+  .panel-body[hidden] { display: none; }
+  .sidebar-toggle {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px; min-height: 32px; flex-shrink: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg);
+    cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted);
+  }
+  .sidebar-toggle:hover { background: var(--surface-2); color: var(--text); }
+  /* Collapsed, only the plain toggle button is left in the column. (Inside the app the shell's
+     Filters button takes its place and the column is hidden altogether.) */
+  .layout.sidebar-collapsed .sidebar-shell { flex-basis: auto; }
+  .sidebar-badge { padding: 1px 7px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-dark); font-size: 11.5px; font-weight: 600; }
+  .layout:not(.sidebar-collapsed) .sidebar-badge { display: none; }
+  .main { flex: 1; min-width: 0; }
+  /* Overview ledger: one sentence total plus the cost-data coverage strip. */
+  .ledger { background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 18px 20px 16px; margin-bottom: 12px; }
+  .ledger-total { margin: 0; max-width: 34em; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  .ledger-empty { margin: 0; color: var(--muted); }
+  .coverage { margin-top: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px; font-size: 13px; }
+  .coverage-label { font-weight: 600; }
+  .coverage-strip { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--surface-2); }
+  .coverage-strip span { min-width: 3px; }
+  .coverage-strip span:not(:last-child) { border-right: 2px solid var(--card-bg); }
+  .coverage-legend { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; color: var(--muted); }
+  .coverage-legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .coverage-legend i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .is-confirmed { background: var(--coverage-confirmed); }
+  .is-missing { background: var(--coverage-missing); }
+  .is-unknown { background: repeating-linear-gradient(135deg, var(--coverage-unknown) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--coverage-unknown); }
+  .coverage-note { grid-column: 2; margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+  .coverage-note.warn { color: var(--warn); }
+  .ledger details { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+  .scope-summary { color: var(--muted); font-size: 13px; margin-bottom: 12px; overflow-wrap: anywhere; }
+  .filter-controls { display: flex; gap: 12px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .filter-summary { flex: 1; min-width: 150px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .filter-search { display: block; width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 14px; color: var(--text); background: var(--input-bg); }
+  .filter-item { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .filter-item[hidden], [hidden] { display: none !important; }
+  .filter-item .proj-item { flex: 1; min-width: 0; }
+  .filter-only, .filter-more { border: 0; background: transparent; color: var(--accent-dark); padding: 8px; cursor: pointer; font: inherit; font-size: 13px; }
+  .filter-more { margin-top: 6px; }
+  .filter-blocked { width: 100%; padding-left: 22px; color: var(--muted); font-size: 12px; }
+  .provider-excluded .proj-item { color: var(--muted); }
+  .filter-empty { font-size: 13px; color: var(--muted); }
+  .provider-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin: 6px 0; }
+  .provider-key { display: inline-flex; align-items: center; gap: 5px; }
+  .provider-swatch { width: 10px; height: 10px; display: inline-block; border-radius: 2px; flex-shrink: 0; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 3px; }
+  summary { cursor: pointer; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 14px;
+    margin-bottom: 0; min-width: 0;
+  }
+  table { border-collapse: collapse; width: 100%; background: var(--card-bg); font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { background: var(--surface-2); font-weight: 600; color: var(--muted); font-size: 12px; }
+  tr:hover td { background: var(--row-hover); }
+  .table-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .table-filter { flex: 1 1 280px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 650; color: var(--muted); }
+  .table-filter input { flex: 1; min-width: 160px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: var(--text); background: var(--input-bg); }
+  .table-action { padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); cursor: pointer; font-size: 12px; font-weight: 650; }
+  .table-action:hover { background: var(--hover); }
+  .table-status { font-size: 12px; color: var(--muted); }
+  .table-sort { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+  .table-sort:hover { color: var(--accent-dark); }
+  .full { grid-column: 1 / -1; }
+  .proj-buttons { display: flex; gap: 8px; margin-bottom: 10px; }
+  .proj-buttons button { flex: 1; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); cursor: pointer; font-size: 12px; font-weight: 600; }
+  .proj-buttons button:hover { background: var(--hover); }
+  .proj-item { display: flex; align-items: center; gap: 6px; padding: 6px 2px; font-size: 14px; cursor: pointer; border-radius: 4px; }
+  .proj-item:hover { background: var(--surface-2); }
+  .proj-name { flex: 1; overflow-wrap: anywhere; }
+  .proj-tok { color: var(--muted); font-size: 11px; }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+  .token-glossary-title { margin: 0 0 8px; font-size: 15px; }
+  .token-glossary-intro { margin: 0 0 14px; font-size: 13px; color: var(--text); }
+  .token-glossary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 0 0 14px;
+  }
+  .token-glossary-item {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  }
+  .token-glossary-item.highlight { background: var(--accent-soft); border-color: var(--accent-soft-border); }
+  .token-glossary-item dt { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .token-glossary-item dd { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .token-glossary-note { margin: 0; font-size: 11.5px; color: var(--muted); }
+  .toolbar {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px 16px; margin-bottom: 14px;
+  }
+  /* Segmented controls: the selected option gets a tinted fill, an accent border and heavier text. */
+  .metric-toggle, .date-toggle, .trend-toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 0; }
+  .metric-toggle { margin-bottom: 12px; }
+  .trend-toggle { margin: 0 0 12px; }
+  .metric-label { margin-right: 8px; font-size: 13px; font-weight: 600; cursor: help; }
+  .metric-toggle button, .date-toggle button, .trend-toggle button {
+    position: relative; margin-left: -1px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 0;
+    background: var(--card-bg); color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 500;
+  }
+  .metric-toggle button:first-of-type, .date-toggle button:first-of-type, .trend-toggle button:first-of-type { margin-left: 0; border-radius: 6px 0 0 6px; }
+  .metric-toggle button:last-of-type, .date-toggle button:last-of-type, .trend-toggle button:last-of-type { border-radius: 0 6px 6px 0; }
+  .metric-toggle button:hover, .date-toggle button:hover, .trend-toggle button:hover { background: var(--surface-2); color: var(--text); }
+  .metric-toggle button.active, .date-toggle button.active, .trend-toggle button.active {
+    z-index: 1; background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 600;
+  }
+  .date-range-hint { margin-left: 10px; font-size: 12px; color: var(--muted); }
+  .card { position: relative; }
+  .info-icon {
+    position: absolute; top: 10px; right: 12px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--info-bg); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 20px;
+    text-align: center; cursor: help; z-index: 5; user-select: none;
+  }
+  .info-icon:hover { background: var(--info-bg-hover); color: var(--text); }
+  .insight-bar {
+    display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; max-width: 100%;
+  }
+  .insight {
+    display: flex; gap: 10px; align-items: flex-start; font-size: 13px; background: var(--insight-bg);
+    border-left: 3px solid var(--accent); border-radius: 6px; padding: 9px 12px; color: var(--insight-ink);
+  }
+  .insight.warn { background: var(--warn-bg); border-left-color: var(--warn); color: var(--warn-ink); }
+  .insight.good { background: var(--good-bg); border-left-color: var(--good); color: var(--good-ink); }
+  .insight b { font-weight: 700; }
+  .footer-note { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .chart-help { font-size: 13px; color: var(--muted); margin-bottom: 8px; overflow-wrap: anywhere; }
+  .chart-help p { margin: 8px 0; }
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .ledger-total { font-size: 21px; }
+  }
+  @media (max-width: 760px) {
+    .hero { padding: 16px; }
+    .hero h1 { font-size: 22px; }
+    .page { padding: 16px; }
+    .layout { display: block; }
+    .sidebar-shell { position: static; max-height: none; margin-bottom: 16px; }
+    .sidebar-toggle { align-self: flex-start; }
+    .ledger { padding: 14px; }
+    .ledger-total { font-size: 19px; }
+    .coverage { grid-template-columns: minmax(0, 1fr); }
+    .coverage-legend, .coverage-note { grid-column: 1; }
+    .card { padding: 10px; }
+    .toolbar { padding: 12px; }
+    .date-range-hint { flex-basis: 100%; }
+    .metric-toggle { margin-top: 8px; }
+    button, .nav-pills a { min-height: 44px; }
+    .table-filter { min-width: 0; flex-wrap: wrap; }
+    .table-filter input { min-width: 0; width: 100%; }
+    .token-glossary-grid { grid-template-columns: minmax(0, 1fr); }
+    .proj-item { min-height: 44px; }
+  }
+  .task-session-link { font: inherit; color: var(--accent-dark); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <h1>@@title_html@@</h1>
+    <p class="subtitle"><span id="data-freshness"></span> &middot; <span id="generated-at" data-time="@@datetime.now():%Y-%m-%d %H:%M@@"></span> &middot; <span>Local session-store exports</span></p>
+    <div class="nav-pills">
+      <a href="#sec-overview">Overview</a>
+      <a href="#sec-trends">Trends</a>
+      <a href="#sec-value">Pricing efficiency</a>
+      <a href="#sec-patterns">Work Patterns</a>
+      <a href="#sec-composition">Composition</a>
+      <a href="#sec-detail">Task Detail</a>
+    </div>
+  </div>
+  <div class="page">
+  <div class="layout sidebar-collapsed" id="layout">
+    <div class="sidebar-shell" id="sidebar-shell">
+      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-controls="filter-panel" aria-expanded="false" aria-label="Show filters" title="Show filters">
+        <span id="sidebar-toggle-icon" aria-hidden="true">&raquo;</span><span id="sidebar-toggle-label">Show filters</span><span class="sidebar-badge" id="sidebar-badge" hidden></span>
+      </button>
+      <aside class="sidebar" id="filter-panel" aria-label="Usage filters">
+      <div class="side-panel" id="proj-panel">
+        <h2><button type="button" class="panel-toggle" aria-expanded="true" aria-controls="project-panel-body" onclick="togglePanel('project')"><span class="panel-chevron" aria-hidden="true"></span><span class="panel-title">Projects</span><span class="panel-count" id="project-count"></span></button></h2>
+        <div class="panel-body" id="project-panel-body">
+        <input class="filter-search" id="project-search" type="search" aria-label="Search projects" placeholder="Search projects" oninput="searchFilters('project', this.value)">
+        <div class="proj-buttons">
+          <button onclick="setAll('project', true)">Select all</button>
+          <button onclick="setAll('project', false)">Select none</button>
+        </div>
+        <div id="proj-list">@@project_checkbox_items@@</div>
+        <p id="project-empty" class="filter-empty" hidden>No matching projects. Clear the search to see all.</p>
+        <button class="filter-more" id="project-more" onclick="showMoreFilters('project')">Show more</button>
+        </div>
+      </div>
+      <div class="side-panel" id="model-panel">
+        <h2><button type="button" class="panel-toggle" aria-expanded="true" aria-controls="model-panel-body" onclick="togglePanel('model')"><span class="panel-chevron" aria-hidden="true"></span><span class="panel-title">Models</span><span class="panel-count" id="model-count"></span></button></h2>
+        <div class="panel-body" id="model-panel-body">
+        <input class="filter-search" id="model-search" type="search" aria-label="Search models" placeholder="Search models" oninput="searchFilters('model', this.value)">
+        <div class="proj-buttons">
+          <button onclick="setAll('model', true)">Select all</button>
+          <button onclick="setAll('model', false)">Select none</button>
+        </div>
+        <div id="model-list">@@model_checkbox_items@@</div>
+        <p id="model-empty" class="filter-empty" hidden>No matching models. Clear the search to see all.</p>
+        <button class="filter-more" id="model-more" onclick="showMoreFilters('model')">Show more</button>
+        </div>
+      </div>
+      <div class="side-panel" id="provider-panel">
+        <h2><button type="button" class="panel-toggle" aria-expanded="true" aria-controls="provider-panel-body" onclick="togglePanel('provider')"><span class="panel-chevron" aria-hidden="true"></span><span class="panel-title">Providers</span><span class="panel-count" id="provider-count"></span></button></h2>
+        <div class="panel-body" id="provider-panel-body">
+        <div class="proj-buttons">
+          <button onclick="setAll('provider', true)">Select all</button>
+          <button onclick="setAll('provider', false)">Select none</button>
+        </div>
+        <div id="provider-list">@@provider_checkbox_items@@</div>
+        <p id="provider-empty" class="filter-empty" hidden>No matching providers.</p>
+        <button class="filter-more" id="provider-more" onclick="showMoreFilters('provider')">Show more</button>
+        <details class="hint"><summary>How provider filters work</summary>Provider is inferred from the model name, not billing metadata. Excluding a provider excludes all its models. Project, model, provider and date filters apply together. Select all/none applies to the whole group, including search-hidden items. Only selects one item in that group without changing other filters.</details>
+        </div>
+      </div>
+      <div class="hint">Your selections are remembered in this browser for this dashboard file.</div>
+      </aside>
+    </div>
+    <main class="main" id="dashboard-main">
+
+      <div class="section" id="sec-overview">
+        <div class="section-head"><h2>Overview</h2></div>
+        <div class="toolbar" id="usage-toolbar">
+          <div class="date-toggle">
+            <span class="metric-label" title="Quick filters compute 'last N days' relative to the most recent date present in your data export (not necessarily today's real-world date). Choose 'All time' to see every row in the loaded CSV(s).">Date range:</span>
+            <button id="date-7" onclick="setDateFilter('7')">Last 7 days</button>
+            <button id="date-14" onclick="setDateFilter('14')">Last 14 days</button>
+            <button id="date-30" onclick="setDateFilter('30')">Last 30 days</button>
+            <button id="date-90" onclick="setDateFilter('90')">Last 90 days</button>
+            <button id="date-all" onclick="setDateFilter('all')">All time</button>
+            <span class="date-range-hint" id="date-range-hint"></span>
+          </div>
+          <div class="metric-toggle" style="margin-bottom:0;">
+            <span class="metric-label" title="Switches every chart's value axis between raw token counts and estimated dollar cost. Does not change which projects/models/dates are included.">Chart metric:</span>
+            <button id="metric-tokens" onclick="setMetric('tokens')">Tokens</button>
+            <button id="metric-cost" onclick="setMetric('cost')">Estimated cost ($)</button>
+          </div>
+          <div class="filter-controls">
+            <span id="filter-summary" class="filter-summary" role="status"></span>
+            <button class="table-action" onclick="resetFilters()" title="Include all projects, models, providers and dates, and clear filter searches">Reset filters</button>
+          </div>
+        </div>
+        <div class="ledger" id="ledger" aria-live="polite"></div>
+        <div id="scope-summary" class="scope-summary"></div>
+        <div id="insight-overview" class="insight-bar"></div>
+
+        <div id="sec-trends" class="section">
+          <div class="section-head trend-heading">
+            <h2>Usage over time</h2>
+            <div class="trend-toggle">
+              <span class="metric-label">Group by:</span>
+              <button id="trend-day" onclick="setTrendGranularity('day')">Day</button>
+              <button id="trend-week" onclick="setTrendGranularity('week')">Week</button>
+              <button id="trend-month" onclick="setTrendGranularity('month')">Month</button>
+            </div>
+          </div>
+          <div class="card">
+            <span class="info-icon" title="Usage for the selected projects, models and dates. Weeks start on Monday; months use calendar months. The latest period may be incomplete.">?</span>
+            <div id="fig_trend" style="height:300px;"></div>
+          </div>
+          <div id="insight-trends" class="insight-bar"></div>
+        </div>
+
+        <div class="grid">
+          <div class="card full">
+            <span class="info-icon" title="Sums the current metric (tokens or estimated cost) per project across every selected model and the chosen date range, then shows the top 15 projects ranked highest to lowest. Bar length = total value for that project; hover a bar for the exact figure.">?</span>
+            <div id="fig_project" style="height:430px;"></div>
+          </div>
+          <div class="card">
+            <span class="info-icon" title="Models ranked by selected tokens or estimated cost. Each bar shows its value and share of the current selection. Hover a bar for the full model name and exact value.">?</span>
+            <div class="provider-legend" id="model-provider-legend" aria-label="Provider colours"></div>
+            <div id="fig_model" style="height:400px;"></div>
+          </div>
+          <div class="card">
+            <span class="info-icon" title="Each slice is one AI PROVIDER's share of the current metric (tokens or cost) - Anthropic, OpenAI, Google, xAI, etc. - inferred heuristically from each row's model name at build time (not official billing metadata; see README). Models that don't match a known provider prefix are grouped under 'Other / Unknown', which stays visible whenever any of its rows are selected. Uses the same project/model/provider/date filters as every other chart on this page.">?</span>
+            <div id="fig_provider" style="height:400px;"></div>
+          </div>
+          @@overview_secondary_card@@
+        </div>
+      </div>
+
+      <div class="section" id="sec-value">
+        <div class="section-head"><h2>Cost &amp; pricing efficiency</h2></div>
+        <p class="section-desc" data-i18n-html="value-desc">Which models deliver the most tokens per dollar spent, and how reasoning effort (a setting, not a model choice) drives cost up. Value here means <b>pricing efficiency</b>, not output quality &mdash; see each chart's <span title="hover the ? icons on the charts below for the full caveat">(?)</span> for details. Cost figures depend on <code>total_nano_aiu</code> coverage being complete for the selected calls &mdash; see the coverage KPI and any warning banner below before trusting a $0 or "cheapest" result.</p>
+        <div id="insight-coverage" class="insight-bar"></div>
+        <div id="insight-value" class="insight-bar"></div>
+        <div class="grid">
+          <div class="card full">
+            <span class="info-icon" title="Tokens received per US dollar of estimated list-price cost (total tokens ÷ estimated cost), summed across your currently selected projects/models/dates. Higher bars = more tokens for the same spend. This is a raw PRICING-EFFICIENCY ratio only - it does not measure output quality, accuracy, or how many tokens a model actually needs to complete a task well. Hover a bar for its call count. A model marked * also has calls with incomplete cost coverage that are excluded from this ratio.">?</span>
+            <div class="provider-legend" id="value-provider-legend" aria-label="Provider colours"></div>
+            <div id="fig_value" style="height:420px;"></div>
+          </div>
+          @@value_effort_card@@
+        </div>
+      </div>
+
+      <div class="section" id="sec-patterns">
+        <div class="section-head"><h2>Work patterns</h2></div>
+        <p class="section-desc">A transparent, rule-based view of the kinds of work represented in task summaries &mdash; useful for spotting shifts between exploration, planning, execution, and review. These are inferred themes, not measures of productivity or individual performance.</p>
+        <div id="work-patterns-note" class="hint" style="margin:0 0 16px;"></div>
+        <div class="grid">
+          <div class="card full">
+            <span class="info-icon" title="Groups task summaries into inferred themes using transparent keyword rules, then sums the current metric by theme over the selected day/week/month buckets. Tasks that do not match a rule remain Other.">?</span>
+            <div id="fig_theme_time" style="height:420px;"></div>
+          </div>
+          <div class="card">
+            <span class="info-icon" title="Shows the current metric for inferred task themes split by model. This can indicate which models are being used for exploration, analysis, planning, execution, or review work.">?</span>
+            <p class="hint">Viridis shading: purple = lower usage, yellow = higher usage in this selection.</p>
+            <div id="fig_theme_model" style="height:420px;"></div>
+          </div>
+          <div class="card">
+            <span class="info-icon" title="Shows the balance of inferred work modes. Exploration includes learning and analysis; execution covers building and implementation; planning and review/support are shown separately.">?</span>
+            <div id="fig_work_mode" style="height:420px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-composition">
+        <div class="section-head"><h2>Composition</h2></div>
+        <p class="section-desc">How your top projects break down by model, and how tokens break down by category &mdash; useful for spotting projects that lean heavily on one (possibly expensive) model, or heavy cache/reasoning usage that isn't visible in the headline "Total tokens" figure.</p>
+        <div class="grid">
+          <div class="card full">
+            <span class="info-icon" title="The same top-15 projects as 'Top Projects' above, split into model segments. This chart uses a distinct categorical colour per model, independent of the provider colours elsewhere. The mapping stays fixed when filtering or switching metrics. Click a model in the legend to hide or show its segments.">?</span>
+            <p class="hint">Colour identifies the individual model in this chart. Use the model legend below.</p>
+            <div id="fig_stack" style="height:440px;"></div>
+          </div>
+          <details class="card full token-glossary">
+            <summary class="token-glossary-title">What do these token categories mean?</summary>
+            <p class="token-glossary-intro" data-i18n-html="glossary-intro">Every call to a model is billed in a few different "flavours" of token. The two that trip people up most are <strong>cache read</strong> and <strong>cache write</strong> &mdash; both are about prompt caching, a mechanism models use to avoid re-processing context (like a long system prompt, file contents, or earlier conversation turns) from scratch on every single call.</p>
+            <dl class="token-glossary-grid">
+              <div class="token-glossary-item">
+                <dt>Input</dt>
+                <dd>New content sent to the model this call that it hasn't seen cached &mdash; your prompt, fresh file/tool output, etc. Billed at the standard (highest) input rate.</dd>
+              </div>
+              <div class="token-glossary-item">
+                <dt>Output</dt>
+                <dd>The model's visible reply back to you.</dd>
+              </div>
+              <div class="token-glossary-item highlight">
+                <dt>Cache read</dt>
+                <dd data-i18n-html="glossary-cache-read">Context reused from a previous call's cache instead of being reprocessed &mdash; e.g. the same system prompt or earlier turns of a long-running session. <strong>Cheaper than fresh input</strong> (often a fraction of the price), so a high cache-read count is usually a sign of an efficient, well-reused session, not something to worry about.</dd>
+              </div>
+              <div class="token-glossary-item highlight">
+                <dt>Cache write</dt>
+                <dd data-i18n-html="glossary-cache-write">Context written into the cache for the <strong>first time</strong> so it's available for cache reads on later calls. Usually carries a small one-time premium over ordinary input tokens &mdash; that upfront cost is repaid if the cached context actually gets reused (as cache reads) later in the session.</dd>
+              </div>
+              <div class="token-glossary-item">
+                <dt>Reasoning</dt>
+                <dd>Tokens the model spends on internal step-by-step reasoning before it writes its visible reply. Not shown in the output text, but still generated and billed.</dd>
+              </div>
+            </dl>
+            <p class="token-glossary-note" data-i18n-html="glossary-note">These five categories are <strong>independent, additive counters</strong> &mdash; not five slices of one pie. "Total tokens" elsewhere in this dashboard is input + output <em>only</em>; cache-read, cache-write, and reasoning are layered on top and won't necessarily move in lockstep with it or with cost (since each category is billed at a different rate). Cache read/write only appear for models and CLI versions that support prompt caching, so seeing zero for a given model isn't unusual or a data problem.</p>
+          </details>
+          <div class="card full">
+            <span class="info-icon" title="Total input, output, cache-read, cache-write, and reasoning tokens across your currently selected projects/models/dates. These are FIVE INDEPENDENT counters reported by Copilot CLI's usage log, not five parts of one pie: 'Total tokens' (shown elsewhere in this dashboard, and used for the Tokens metric/KPI) is defined as input + output ONLY - cache-read, cache-write, and reasoning tokens are separate, additive categories layered on top, and are not guaranteed to sum to Total tokens or to move in lockstep with estimated cost (which weights each category differently - e.g. cached input is typically billed cheaper per token than fresh input). Always shown as raw token counts, even when the Tokens/Cost toggle above is set to cost, since these categories are not individually costed in this export.">?</span>
+            <div id="fig_token_composition" style="height:380px;"></div>
+            <div id="composition-note" class="hint" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-detail">
+        <div class="section-head"><h2>Task detail</h2></div>
+        <p class="section-desc">The individual tasks driving the totals above, ranked by the current chart metric. Search across all tasks, sort any column, or copy the displayed top 20 rows.</p>
+        <div id="table-wrap"></div>
+      </div>
+
+      <div class="footer-note">Copilot CLI Token Usage Dashboard &middot; generated locally from session-store.db exports &middot; all figures are estimates based on published list pricing.</div>
+    </main>
+  </div>
+  </div>
+
+<script>
+const RAW = @@raw_json@@;
+// nano_aiu -> USD: verified against GitHub's published per-token Copilot pricing
+// (1 AI credit = $0.01; total_nano_aiu / 1e9 = credits, so /1e11 = USD).
+const NANO_AIU_TO_USD = 1e-11;
+// The desktop shell writes the interface language into <html lang>; numbers follow it.
+const LOCALE = document.documentElement.lang || "en";
+// Interface text: English source strings, translated through the i18n tables (see i18n.js).
+const T = i18n.t;
+if (i18n.lang === "zh-TW" && window.Plotly) {
+  Plotly.register({
+    moduleType: "locale", name: "zh-TW",
+    dictionary: {
+      "Autoscale": "自動縮放", "Box Select": "方框選取", "Lasso Select": "套索選取", "Pan": "平移",
+      "Zoom": "縮放", "Zoom in": "放大", "Zoom out": "縮小", "Reset axes": "重設座標軸",
+      "Download plot as a png": "下載為 PNG 圖片", "Produced with Plotly.js": "以 Plotly.js 製作",
+      "Toggle Spike Lines": "切換輔助線", "Show closest data on hover": "游標停留時顯示最接近的資料",
+      "Compare data on hover": "游標停留時比較資料", "Double-click to zoom back out": "按兩下即可縮小回原狀",
+    },
+    format: {
+      days: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+      shortDays: ["週日", "週一", "週二", "週三", "週四", "週五", "週六"],
+      months: ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"],
+      shortMonths: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+      date: "%Y-%m-%d",
+    },
+  });
+}
+// The five independent token sub-category counters that make up a "complete"
+// per-row breakdown - see has_token_categories below and TOKEN_CATEGORIES
+// further down (which drives the Token Composition chart itself).
+const TOKEN_CATEGORY_KEYS = ["input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens"];
+RAW.forEach(r => {
+  r.estimated_cost = (r.total_nano_aiu || 0) * NANO_AIU_TO_USD;
+  // Cost-coverage classification for this row, from cost_data_calls (a
+  // COVERAGE COUNT, not a cost figure - see extract_usage.py's "Token/cost
+  // definitions" note): "unknown" = this export predates coverage tracking
+  // entirely (cost_data_calls is null); "none"/"partial"/"full" otherwise
+  // compare it against `calls`. A row's estimated_cost can be legitimately
+  // 0 in ANY of these states, so cost coverage must be checked separately -
+  // never infer "confirmed free" just because estimated_cost is 0.
+  r.cost_coverage = r.cost_data_calls === null || r.cost_data_calls === undefined
+    ? "unknown"
+    : r.cost_data_calls <= 0 ? "none"
+    : r.cost_data_calls >= r.calls ? "full"
+    : "partial";
+  // Whether this row has a COMPLETE token-category breakdown (input/output/
+  // cache-read/cache-write/reasoning) - legacy exports never recorded these,
+  // so absence must not be read as "zero cache/reasoning tokens used". A row
+  // is only included in the composition totals when ALL FIVE categories are
+  // present; a row with only some categories present (e.g. a partially
+  // migrated/hand-edited export) is a genuinely incomplete breakdown and
+  // would otherwise silently understate whichever categories are missing -
+  // it is excluded here just like a row with none of them, and counted in
+  // excludedCalls by computeTokenComposition() below.
+  r.has_token_categories = TOKEN_CATEGORY_KEYS.every(k => r[k] !== null && r[k] !== undefined);
+});
+
+const PROJECT_ORDER = @@project_order_json@@;
+const MODEL_ORDER = @@model_order_json@@;
+const PROVIDER_ORDER = @@provider_order_json@@;
+// One canonical provider palette, independent of rank or filter state.
+// Models inherit the provider already classified in Python, without re-inferring it.
+const PROVIDER_COLORS = @@provider_colors_json@@;
+const MODEL_COLORS = {};
+// Brand colours stay fixed, except near-black ones (xAI), which vanish on a dark background.
+const PROVIDER_BASE_COLORS = { ...PROVIDER_COLORS };
+function isDarkTheme() { return document.documentElement.dataset.theme === "dark"; }
+function applyProviderColors() {
+  for (const [provider, color] of Object.entries(PROVIDER_BASE_COLORS)) {
+    PROVIDER_COLORS[provider] = isDarkTheme() && /^#(000|0{6})$/i.test(color) ? "#d4d4d4" : color;
+  }
+  RAW.forEach(r => { MODEL_COLORS[r.model] = PROVIDER_COLORS[r.provider] || "#8c959f"; });
+}
+applyProviderColors();
+function chartTheme() {
+  return isDarkTheme()
+    ? { font: "#cccccc", bg: "#1f1f1f", grid: "#333333", line: "#555555",
+        hover: { bgcolor: "#252526", bordercolor: "#454545", font: { color: "#e0e0e0" } },
+        modebar: { bgcolor: "rgba(0,0,0,0)", color: "#8b8b8b", activecolor: "#e0e0e0" } }
+    : { font: "#374151", bg: "#ffffff" };
+}
+const MODEL_MIX_COLORS = @@model_mix_colors_json@@;
+// Okabe-Ito separates nominal categories; Viridis encodes ordered values.
+// These mappings are keyed by meaning, never by the current ranking.
+const OKABE_ITO = {
+  blue: "#0072b2", sky: "#56b4e9", green: "#009e73",
+  orange: "#e69f00", purple: "#cc79a7", vermilion: "#d55e00", yellow: "#f0e442",
+};
+const UNKNOWN_COLOR = "#8c959f";
+const EFFORT_COLORS = {
+  none: "#440154", low: "#31688e", medium: "#35b779", high: "#fde725",
+  "n/a": UNKNOWN_COLOR,
+};
+const HAS_TASKS = @@str(has_tasks).lower()@@;
+const STORAGE_KEY_PROJECT = @@storage_key_project_json@@;
+const STORAGE_KEY_MODEL = @@storage_key_model_json@@;
+const STORAGE_KEY_PROVIDER = @@storage_key_provider_json@@;
+const STORAGE_KEY_METRIC = @@storage_key_metric_json@@;
+const STORAGE_KEY_DATEFILTER = @@storage_key_datefilter_json@@;
+const STORAGE_KEY_TREND = @@storage_key_trend_json@@;
+const STORAGE_KEY_SIDEBAR = @@storage_key_sidebar_json@@;
+const STORAGE_KEY_PANELS = STORAGE_KEY_SIDEBAR + ":collapsed";
+const DEFAULT_EXCLUDED_PROJECTS = @@exclude_default_projects_json@@;
+const DEFAULT_EXCLUDED_MODELS = @@exclude_default_models_json@@;
+const DEFAULT_EXCLUDED_PROVIDERS = @@exclude_default_providers_json@@;
+
+// "Last N days" is computed relative to the most recent date in the loaded export(s),
+// not the real-world today - the CSV may have been generated some time ago.
+const ALL_DATES_SORTED = RAW.map(r => r.date).filter(Boolean).sort();
+const GLOBAL_MAX_DATE = ALL_DATES_SORTED.length ? ALL_DATES_SORTED[ALL_DATES_SORTED.length - 1] : null;
+
+// Single dispatch table for every checkbox "kind" (project/model/provider) -
+// each independent filter dimension is described once here (its localStorage
+// key, its default-excluded seed, its full ordered value list, and the CSS
+// class marking its checkboxes) instead of copy-pasted project/model
+// ternaries scattered across loadExcluded/saveExcluded/setAll/the change
+// listener below. Adding a future filter dimension only requires one more
+// entry here (plus its own checkbox markup) - see README's "Project, model &
+// provider filters" section for the resulting AND semantics across kinds.
+const FILTER_KINDS = {
+  project: { storageKey: STORAGE_KEY_PROJECT, defaultExcluded: DEFAULT_EXCLUDED_PROJECTS, order: PROJECT_ORDER, checkboxClass: "proj-check" },
+  model: { storageKey: STORAGE_KEY_MODEL, defaultExcluded: DEFAULT_EXCLUDED_MODELS, order: MODEL_ORDER, checkboxClass: "model-check" },
+  provider: { storageKey: STORAGE_KEY_PROVIDER, defaultExcluded: DEFAULT_EXCLUDED_PROVIDERS, order: PROVIDER_ORDER, checkboxClass: "provider-check" },
+};
+const filterSearch = { project: "", model: "", provider: "" };
+const filterLimits = { project: 8, model: 8, provider: 8 };
+const MODEL_PROVIDERS = new Map(RAW.map(r => [r.model, r.provider]));
+
+function searchFilters(kind, value) {
+  filterSearch[kind] = value.trim().toLowerCase();
+  filterLimits[kind] = 8;
+  updateFilterList(kind);
+}
+
+function showMoreFilters(kind) {
+  filterLimits[kind] += 10;
+  updateFilterList(kind);
+}
+
+function updateFilterList(kind) {
+  let matched = 0;
+  document.querySelectorAll("." + FILTER_KINDS[kind].checkboxClass).forEach(cb => {
+    const matches = cb.value.toLowerCase().includes(filterSearch[kind]);
+    cb.closest(".filter-item").hidden = !matches || ++matched > filterLimits[kind];
+  });
+  const more = document.getElementById(kind + "-more");
+  more.hidden = matched <= filterLimits[kind];
+  more.textContent = T("Show more ({count} remaining)", { count: Math.max(0, matched - filterLimits[kind]) });
+  document.getElementById(kind + "-empty").hidden = matched > 0;
+}
+
+function selectOnly(kind, index) {
+  const order = FILTER_KINDS[kind].order;
+  saveExcluded(kind, new Set(order.filter((_, i) => i !== index)));
+  render();
+}
+
+function resetFilters() {
+  Object.keys(FILTER_KINDS).forEach(kind => {
+    saveExcluded(kind, new Set());
+    filterSearch[kind] = "";
+    filterLimits[kind] = 8;
+    const input = document.getElementById(kind + "-search");
+    if (input) input.value = "";
+  });
+  localStorage.setItem(STORAGE_KEY_DATEFILTER, "all");
+  render();
+}
+
+const EXCLUDED_TEXT = {
+  project: ["{count} project excluded", "{count} projects excluded"],
+  model: ["{count} model excluded", "{count} models excluded"],
+  provider: ["{count} provider excluded", "{count} providers excluded"],
+};
+
+function updateFilterState(excludedProviders) {
+  document.querySelectorAll(".model-check").forEach(cb => {
+    const blocked = excludedProviders.has(MODEL_PROVIDERS.get(cb.value));
+    const item = cb.closest(".filter-item");
+    cb.disabled = blocked;
+    item.classList.toggle("provider-excluded", blocked);
+    item.querySelector(".filter-blocked").hidden = !blocked;
+    item.querySelector(".filter-only").disabled = blocked;
+  });
+  Object.keys(FILTER_KINDS).forEach(updateFilterList);
+  Object.entries(FILTER_KINDS).forEach(([kind, cfg]) => {
+    const excluded = loadExcluded(kind);
+    const selected = cfg.order.filter(value => !excluded.has(value)).length;
+    document.getElementById(kind + "-count").textContent = i18n.t("{selected} of {total}", { selected, total: cfg.order.length });
+  });
+  const parts = Object.entries(FILTER_KINDS).map(([kind, cfg]) => {
+    const excluded = loadExcluded(kind);
+    const count = cfg.order.filter(value => excluded.has(value)).length;
+    return count ? T(EXCLUDED_TEXT[kind][count === 1 ? 0 : 1], { count }) : "";
+  }).filter(Boolean);
+  const list = parts.join(" · ");
+  document.getElementById("filter-summary").textContent = parts.length
+    ? (excludedProviders.size ? T("{list} (including their models)", { list }) : list)
+    : T("All projects, models and providers");
+}
+
+function renderProviderLegend(id, providers) {
+  document.getElementById(id).innerHTML = Object.keys(PROVIDER_COLORS)
+    .filter(provider => providers.has(provider))
+    .map(provider => `<span class="provider-key"><span class="provider-swatch" aria-hidden="true" style="background:${PROVIDER_COLORS[provider]}"></span>${escapeHtml(provider)}</span>`)
+    .join("");
+}
+
+function loadExcluded(kind) {
+  const cfg = FILTER_KINDS[kind];
+  const stored = localStorage.getItem(cfg.storageKey);
+  if (stored !== null) {
+    try { return new Set(JSON.parse(stored)); } catch (e) { /* fall through */ }
+  }
+  return new Set(cfg.defaultExcluded);
+}
+
+function saveExcluded(kind, excluded) {
+  localStorage.setItem(FILTER_KINDS[kind].storageKey, JSON.stringify(Array.from(excluded)));
+}
+
+function sum(arr, key) { return arr.reduce((a, r) => a + (r[key] || 0), 0); }
+
+function groupSum(arr, keyFn, valKey) {
+  const m = new Map();
+  for (const r of arr) {
+    const k = keyFn(r);
+    m.set(k, (m.get(k) || 0) + (r[valKey] || 0));
+  }
+  return m;
+}
+
+// Cost-data coverage summary for a set of (already filtered) rows. Never
+// divides by zero (guards totalCalls === 0), and treats "unknown" (legacy,
+// pre-coverage-tracking rows) as its own bucket rather than folding it into
+// either "confirmed" or "confirmed missing" - see the "cost_coverage"
+// classification set on each RAW row above for what each state means.
+function computeCostCoverage(rows) {
+  let totalCalls = 0, confirmedCalls = 0, unknownCalls = 0;
+  for (const r of rows) {
+    const calls = r.calls || 0;
+    totalCalls += calls;
+    if (r.cost_coverage === "unknown") { unknownCalls += calls; continue; }
+    confirmedCalls += Math.min(r.cost_data_calls || 0, calls);
+  }
+  const knownCalls = totalCalls - unknownCalls;
+  const missingKnownCalls = Math.max(0, knownCalls - confirmedCalls);
+  const pct = (n) => totalCalls > 0 ? (100 * n / totalCalls) : 0;
+  return {
+    totalCalls, confirmedCalls, missingKnownCalls, unknownCalls,
+    pctConfirmed: pct(confirmedCalls), pctMissingKnown: pct(missingKnownCalls), pctUnknown: pct(unknownCalls),
+    isComplete: totalCalls > 0 && confirmedCalls === totalCalls,
+  };
+}
+
+const TOKEN_CATEGORIES = [
+  { key: "input_tokens", label: "Input", color: OKABE_ITO.blue },
+  { key: "output_tokens", label: "Output", color: OKABE_ITO.green },
+  { key: "cache_read_tokens", label: "Cache read", color: OKABE_ITO.sky },
+  { key: "cache_write_tokens", label: "Cache write", color: OKABE_ITO.orange },
+  { key: "reasoning_tokens", label: "Reasoning", color: OKABE_ITO.purple },
+];
+
+// Token-category composition summary for a set of (already filtered) rows.
+// Only rows carrying a breakdown (has_token_categories) contribute to the
+// totals - rows from exports that never recorded these categories are
+// counted separately (excludedCalls) rather than silently treated as zero.
+function computeTokenComposition(rows) {
+  const totals = {};
+  TOKEN_CATEGORIES.forEach(c => { totals[c.key] = 0; });
+  let includedCalls = 0, excludedCalls = 0;
+  for (const r of rows) {
+    if (!r.has_token_categories) { excludedCalls += (r.calls || 0); continue; }
+    includedCalls += (r.calls || 0);
+    TOKEN_CATEGORIES.forEach(c => { totals[c.key] += (r[c.key] || 0); });
+  }
+  return { totals, includedCalls, excludedCalls };
+}
+
+function fmt(n) { return Math.round(n).toLocaleString(LOCALE); }
+
+// Compact on-chart labels, e.g. 154878110 -> "154.9M", 36057 -> "36.1K"
+function fmtCompact(n) {
+  const sign = n < 0 ? "-" : "";
+  n = Math.abs(n);
+  if (n >= 1e9) return sign + (n / 1e9).toFixed(1) + "B";
+  if (n >= 1e6) return sign + (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return sign + (n / 1e3).toFixed(1) + "K";
+  return sign + Math.round(n).toString();
+}
+
+function fmtCurrency(n) {
+  const sign = n < 0 ? "-" : "";
+  n = Math.abs(n);
+  if (n >= 1000) return sign + "$" + fmtCompact(n);
+  return sign + "$" + n.toFixed(2);
+}
+
+function fmtHeadline(n) {
+  if (Math.abs(n) < 1000) return fmt(n);
+  const unit = Math.abs(n) >= 1e9 ? [1e9, "B"] : Math.abs(n) >= 1e6 ? [1e6, "M"] : [1e3, "K"];
+  return (n / unit[0]).toLocaleString(LOCALE, { maximumFractionDigits: 2 }) + unit[1];
+}
+
+function setPressed(button, pressed) {
+  button.classList.toggle("active", pressed);
+  button.setAttribute("aria-pressed", String(pressed));
+}
+
+function getMetric() { return localStorage.getItem(STORAGE_KEY_METRIC) || "tokens"; }
+
+function setMetric(metric) {
+  localStorage.setItem(STORAGE_KEY_METRIC, metric);
+  render();
+}
+
+function getDateFilter() { return localStorage.getItem(STORAGE_KEY_DATEFILTER) || "all"; }
+
+function setDateFilter(v) {
+  localStorage.setItem(STORAGE_KEY_DATEFILTER, v);
+  render();
+}
+
+function getTrendGranularity() { return localStorage.getItem(STORAGE_KEY_TREND) || "day"; }
+
+function setTrendGranularity(v) {
+  localStorage.setItem(STORAGE_KEY_TREND, v);
+  render();
+}
+
+function updateTrendGranularityButtons(granularity) {
+  ["day", "week", "month"].forEach(value => {
+    const button = document.getElementById("trend-" + value);
+    if (button) setPressed(button, value === granularity);
+  });
+}
+
+function trendBucket(date, granularity) {
+  if (granularity === "month") return date.slice(0, 7);
+  if (granularity === "week") {
+    const d = new Date(date + "T00:00:00Z");
+    const mondayOffset = (d.getUTCDay() + 6) % 7;
+    d.setUTCDate(d.getUTCDate() - mondayOffset);
+    return d.toISOString().slice(0, 10);
+  }
+  return date;
+}
+
+let taskTableRows = [];
+let taskSearchQuery = "";
+let taskSortKey = null;
+let taskSortAscending = false;
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch =>
+    ch === "&" ? "&amp;" :
+    ch === "<" ? "&lt;" :
+    ch === ">" ? "&gt;" :
+    ch === '"' ? "&quot;" : "&#39;"
+  );
+}
+
+// Neutralizes CSV/TSV "formula injection": if pasted or opened in Excel/Sheets,
+// a cell whose text starts with =, +, -, @ (or a leading tab/CR that could shift
+// which cell a formula lands in) can be interpreted as an active formula/DDE
+// command instead of plain text. Prefixing with a leading apostrophe forces
+// spreadsheet apps to treat the cell as literal text; embedded tab/newline
+// characters are flattened so a single field can't inject extra TSV columns
+// or rows. Only used for the copy-to-clipboard text - the underlying
+// row.project/row.task values used for search/sort/filter are untouched.
+function sanitizeForSpreadsheet(value) {
+  const s = String(value ?? "").replace(/[\t\r\n]/g, " ");
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function taskSortValue(row, key) {
+  return key === "project" ? row.project :
+    key === "task" ? row.task :
+    key === "cost" ? row.cost : row.tokens;
+}
+
+function taskSortIndicator(key) {
+  return taskSortKey === key ? (taskSortAscending ? " ▲" : " ▼") : "";
+}
+
+function getVisibleTaskRows() {
+  const query = taskSearchQuery.trim().toLowerCase();
+  const rows = taskTableRows.filter(row =>
+    !query || `${row.project} ${row.task}`.toLowerCase().includes(query)
+  );
+  const key = taskSortKey || "tokens";
+  rows.sort((a, b) => {
+    const av = taskSortValue(a, key);
+    const bv = taskSortValue(b, key);
+    const result = typeof av === "number"
+      ? av - bv
+      : String(av).localeCompare(String(bv), undefined, { sensitivity: "base" });
+    return taskSortAscending ? result : -result;
+  });
+  return rows;
+}
+
+function getDisplayedTaskRows() {
+  return getVisibleTaskRows().slice(0, 20);
+}
+
+function taskSessionLink(label, sessionId) {
+  if (!sessionId) return escapeHtml(label);
+  return `<button type="button" class="task-session-link" title="${escapeHtml(T("Open in Session Viewer"))}" data-session-id="${escapeHtml(sessionId)}" onclick="frameElement.dispatchEvent(new CustomEvent('open-task-session',{detail:this.dataset.sessionId}))">${escapeHtml(label)}</button>`;
+}
+
+function renderTaskTable() {
+  const wrap = document.getElementById("table-wrap");
+  if (!HAS_TASKS || !taskTableRows.length) {
+    wrap.innerHTML = "";
+    return;
+  }
+  const matchingRows = getVisibleTaskRows();
+  const rows = matchingRows.slice(0, 20);
+  const htmlRows = rows.map(row => `
+    <tr>
+      <td>${escapeHtml(row.project)}</td>
+      <td>${taskSessionLink(row.task, row.sessionId)}</td>
+      <td style="text-align:right">${fmt(row.tokens)}</td>
+      <td style="text-align:right">${fmtCurrency(row.cost)}</td>
+    </tr>
+  `).join("");
+  const countText = taskSearchQuery.trim()
+    ? T("Showing {shown} of {matching} matching tasks", { shown: rows.length, matching: matchingRows.length })
+    : T("Showing top {shown} of {total} tasks", { shown: rows.length, total: taskTableRows.length });
+  wrap.innerHTML = `
+    <div class="card full" style="overflow-x:auto;">
+      <div class="table-toolbar">
+        <label class="table-filter">${T("Filter tasks")}
+          <input id="task-filter" type="search" placeholder="${escapeHtml(T("Search project or task..."))}" value="${escapeHtml(taskSearchQuery)}" oninput="setTaskSearch(this.value)">
+        </label>
+        <button class="table-action" onclick="copyTaskTable()">${T("Copy table")}</button>
+        <span class="table-status" id="task-copy-status">${countText}</span>
+      </div>
+      <table id="task-table">
+        <thead><tr>
+          <th><button class="table-sort" onclick="sortTaskTable('project')">${T("Project")}${taskSortIndicator("project")}</button></th>
+          <th><button class="table-sort" onclick="sortTaskTable('task')">${T("Task")}${taskSortIndicator("task")}</button></th>
+          <th style="text-align:right"><button class="table-sort" onclick="sortTaskTable('tokens')">${T("Total tokens")}${taskSortIndicator("tokens")}</button></th>
+          <th style="text-align:right"><button class="table-sort" onclick="sortTaskTable('cost')">${T("Est. cost")}${taskSortIndicator("cost")}</button></th>
+        </tr></thead>
+        <tbody>${htmlRows || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">${T("No matching tasks")}</td></tr>'}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function setTaskSearch(value) {
+  taskSearchQuery = value;
+  renderTaskTable();
+  const input = document.getElementById("task-filter");
+  if (input) {
+    input.focus();
+    input.setSelectionRange(value.length, value.length);
+  }
+}
+
+function sortTaskTable(key) {
+  if (taskSortKey === key) taskSortAscending = !taskSortAscending;
+  else {
+    taskSortKey = key;
+    taskSortAscending = key === "project" || key === "task";
+  }
+  renderTaskTable();
+}
+
+function taskTableText() {
+  return [
+    [T("Project"), T("Task"), T("Total tokens"), T("Est. cost")],
+    ...getDisplayedTaskRows().map(row => [sanitizeForSpreadsheet(row.project), sanitizeForSpreadsheet(row.task), fmt(row.tokens), fmtCurrency(row.cost)])
+  ].map(row => row.join("\t")).join("\n");
+}
+
+function showTaskCopyStatus(message) {
+  const status = document.getElementById("task-copy-status");
+  if (status) status.textContent = message;
+}
+
+function fallbackCopyTaskTable(text) {
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  let copied = false;
+  try { copied = document.execCommand("copy"); }
+  finally { area.remove(); }
+  showTaskCopyStatus(copied ? T("Copied to clipboard") : T("Copy failed; select the table manually."));
+}
+
+function copyTaskTable() {
+  const text = taskTableText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => showTaskCopyStatus(T("Copied to clipboard")),
+      () => fallbackCopyTaskTable(text)
+    );
+  } else {
+    fallbackCopyTaskTable(text);
+  }
+}
+
+const TASK_THEME_ORDER = [
+  "Explore & learn",
+  "Analyze & decide",
+  "Plan & organize",
+  "Build & implement",
+  "Review & communicate",
+  "Other",
+];
+const TASK_THEME_MODE = {
+  "Explore & learn": "Exploration",
+  "Analyze & decide": "Exploration",
+  "Plan & organize": "Planning",
+  "Build & implement": "Execution",
+  "Review & communicate": "Review/support",
+  "Other": "Other",
+};
+const TASK_THEME_COLORS = {
+  "Explore & learn": OKABE_ITO.blue,
+  "Analyze & decide": OKABE_ITO.sky,
+  "Plan & organize": OKABE_ITO.orange,
+  "Build & implement": OKABE_ITO.green,
+  "Review & communicate": OKABE_ITO.purple,
+  "Other": UNKNOWN_COLOR,
+};
+const WORK_MODE_COLORS = {
+  Exploration: OKABE_ITO.blue, Execution: OKABE_ITO.green, Planning: OKABE_ITO.orange,
+  "Review/support": OKABE_ITO.purple, Other: UNKNOWN_COLOR,
+};
+
+function inferTaskTheme(summary) {
+  const text = String(summary || "").toLowerCase();
+  if (/(implement|build|create|develop|add|integrat|install|fix|enhanc|code|debug)/.test(text)) return "Build & implement";
+  if (/(research|explor|investigat|understand|discover|learn)/.test(text)) return "Explore & learn";
+  if (/(analy|evaluat|assess|compar|clarif|validat|decid)/.test(text)) return "Analyze & decide";
+  if (/(plan|prepar|organiz|tidy|itinerary)/.test(text)) return "Plan & organize";
+  if (/(review|improv|document|report|comment|summar|update)/.test(text)) return "Review & communicate";
+  return "Other";
+}
+
+// Returns the cutoff date string (inclusive) for the active quick filter, or null for "all time"
+function computeCutoffDate(dateFilter) {
+  if (dateFilter === "all" || !GLOBAL_MAX_DATE) return null;
+  const days = parseInt(dateFilter, 10);
+  const cutoff = new Date(GLOBAL_MAX_DATE + "T00:00:00Z");
+  cutoff.setUTCDate(cutoff.getUTCDate() - (days - 1));
+  return cutoff.toISOString().slice(0, 10);
+}
+
+const chartLayouts = new Map();
+let chartRevision = 0;
+function drawChart(id, traces, layout, config) {
+  // Plotly keeps zoom and pie-legend state until the selected data changes.
+  layout = { ...layout, uirevision: chartRevision };
+  chartLayouts.set(id, { layout, config });
+  const element = document.getElementById(id);
+  if (id === "fig_stack") {
+    const legendColumns = Math.max(1, Math.floor((element.clientWidth - 80) / 220));
+    const legendHeight = Math.ceil(traces.length / legendColumns) * 24 + 20;
+    element.style.height = (500 + legendHeight) + "px";
+    layout = { ...layout, margin: { ...layout.margin, b: 150 + legendHeight } };
+  }
+  const narrow = element.clientWidth < 500;
+  const title = { ...layout.title, font: { size: narrow ? 14 : 16 } };
+  if (narrow && title.text) {
+    title.text = title.text.replace(/(.{1,38})(?:\s+|$)/g, "$1<br>").replace(/<br>$/, "");
+  }
+  const margin = { t: narrow ? 90 : 65, b: 70, l: 65, r: 30, ...layout.margin };
+  const theme = chartTheme();
+  const axisTheme = theme.grid ? { gridcolor: theme.grid, zerolinecolor: theme.line, linecolor: theme.line } : {};
+  const yaxis = { ...axisTheme, ...layout.yaxis, automargin: true };
+  const xaxis = { ...axisTheme, ...layout.xaxis, automargin: true };
+  if (narrow) {
+    margin.l = Math.min(margin.l, 115);
+    margin.r = 25;
+    const horizontal = traces.find(trace => trace.orientation === "h");
+    if (horizontal) {
+      margin.r = Math.min((layout.margin || {}).r || 60, 100);
+      yaxis.automargin = false;
+      yaxis.title = undefined;
+      yaxis.tickvals = horizontal.y;
+      yaxis.ticktext = horizontal.y.map(label => {
+        const text = String(label);
+        return escapeHtml(text.length > 16 ? text.slice(0, 15) + "..." : text);
+      });
+    }
+  }
+  const legend = { orientation: "h", x: 0, y: -0.3, ...layout.legend };
+  return Plotly.react(id, traces, {
+    ...layout, title, margin, xaxis, yaxis, legend,
+    autosize: true, width: element.clientWidth,
+    font: { family: "Segoe UI, sans-serif", size: 12, color: theme.font },
+    paper_bgcolor: theme.bg, plot_bgcolor: theme.bg,
+    ...(theme.hover ? { hoverlabel: theme.hover, modebar: theme.modebar } : {}),
+  }, i18n.lang === "en" ? config : { ...config, locale: i18n.lang });
+}
+
+// The overview opens with the total as a sentence, then how much of that cost is backed by
+// recorded cost data: missing or unknown coverage means the estimate understates the real cost.
+function renderLedger({ totalTokens, totalCost, totalCalls, coverage, coverageWarn }) {
+  const ledger = document.getElementById("ledger");
+  if (!totalCalls) {
+    ledger.innerHTML = `<p class="ledger-empty">${T("No matching usage. Adjust the date range or reset filters.")}</p>`;
+    return;
+  }
+  const share = value => value > 0 && value < 1 ? "<1%" : Math.round(value) + "%";
+  const parts = [
+    ["confirmed", coverage.confirmedCalls, coverage.pctConfirmed, "{count} confirmed ({share})", "{share} confirmed"],
+    ["missing", coverage.missingKnownCalls, coverage.pctMissingKnown, "{count} missing ({share})", "{share} missing"],
+    ["unknown", coverage.unknownCalls, coverage.pctUnknown, "{count} unknown (older exports) ({share})", "{share} unknown (older exports)"],
+  ].filter(part => part[1] > 0);
+  const summary = parts.map(([, , pct, , text]) => T(text, { share: share(pct) })).join(T(", "));
+  ledger.innerHTML = `
+    <p class="ledger-total">${T("{tokens} tokens across {calls} model calls, estimated at {cost} list price.", { tokens: fmtHeadline(totalTokens), calls: fmt(totalCalls), cost: fmtCurrency(totalCost) })}</p>
+    <div class="coverage">
+      <span class="coverage-label">${T("Cost data")}</span>
+      <div class="coverage-strip" role="img" aria-label="${escapeHtml(T("Cost data: {summary}", { summary }))}">${parts.map(([kind, calls]) => `<span class="is-${kind}" style="flex-grow:${calls}"></span>`).join("")}</div>
+      <ul class="coverage-legend">${parts.map(([kind, calls, pct, text]) => `<li><i class="is-${kind}" aria-hidden="true"></i>${escapeHtml(T(text, { count: fmt(calls), share: share(pct) }))}</li>`).join("")}</ul>
+      <p class="coverage-note${coverageWarn ? " warn" : ""}">${coverageWarn
+        ? T("Calls without cost data aren't priced, so the estimate is lower than the true cost.")
+        : T("Every call has recorded cost data. Plan allowances and discounts aren't included.")}</p>
+    </div>
+    <details><summary>${T("What's counted")}</summary>${T("Tokens are input plus output: {exact} exactly. Cache-read, cache-write and reasoning tokens are separate counters, shown under Composition. The estimate prices each call's recorded usage at list price; it isn't your invoice.", { exact: fmt(totalTokens) })}</details>`;
+}
+
+// Tells the desktop shell, which hosts this report in an iframe, what is currently selected.
+const reportState = {};
+function publishState(changes) {
+  Object.assign(reportState, changes);
+  if (window.frameElement) frameElement.dispatchEvent(new CustomEvent("report-state", { detail: { ...reportState } }));
+}
+
+function render() {
+  chartRevision += 1;
+  const excludedProjects = loadExcluded("project");
+  const excludedModels = loadExcluded("model");
+  const excludedProviders = loadExcluded("provider");
+  document.querySelectorAll(".proj-check").forEach(cb => { cb.checked = !excludedProjects.has(cb.value); });
+  document.querySelectorAll(".model-check").forEach(cb => { cb.checked = !excludedModels.has(cb.value); });
+  document.querySelectorAll(".provider-check").forEach(cb => { cb.checked = !excludedProviders.has(cb.value); });
+  updateFilterState(excludedProviders);
+  document.getElementById("data-freshness").textContent = GLOBAL_MAX_DATE
+    ? T("Data through {date}", { date: GLOBAL_MAX_DATE }) : T("No dated usage available");
+
+  const metric = getMetric();
+  const valKey = metric === "cost" ? "estimated_cost" : "total_tokens";
+  const fmtVal = metric === "cost" ? fmtCurrency : fmtCompact;
+  const unitLabel = metric === "cost" ? T("estimated cost ($)") : T("tokens");
+  // Longer, explicit axis titles so units are unambiguous at a glance (not just in hover text)
+  const valAxisTitle = metric === "cost" ? T("Estimated USD (list price)") : T("Input + output tokens");
+  const projectAxisTitle = metric === "cost" ? T("Project (top 15 by cost)") : T("Project (top 15 by tokens)");
+  setPressed(document.getElementById("metric-tokens"), metric === "tokens");
+  setPressed(document.getElementById("metric-cost"), metric === "cost");
+
+  const dateFilter = getDateFilter();
+  const cutoffDateStr = computeCutoffDate(dateFilter);
+  ["7", "14", "30", "90", "all"].forEach(v => {
+    const btn = document.getElementById("date-" + v);
+    if (btn) setPressed(btn, dateFilter === v);
+  });
+  const dateHintEl = document.getElementById("date-range-hint");
+  if (dateHintEl) {
+    dateHintEl.textContent = dateFilter === "all"
+      ? T("All exported dates")
+      : T("{from} → {to} (relative to latest export date)", { from: cutoffDateStr || "?", to: GLOBAL_MAX_DATE || "?" });
+  }
+
+  // Single choke point for every project/model/provider/date filter - every
+  // KPI, chart, insight, trend, value-for-money, work-pattern view, task
+  // table, and composition chart below reads exclusively from `filtered`
+  // (never RAW directly), and each condition here is independent (AND, not
+  // OR): a row must pass ALL FOUR to be included. In particular, a model
+  // whose own checkbox is still checked is still excluded if its inferred
+  // provider is unchecked - see the Provider panel's hint text.
+  const filtered = RAW.filter(r => !excludedProjects.has(r.project) && !excludedModels.has(r.model) && !excludedProviders.has(r.provider) && (!cutoffDateStr || (r.date && r.date >= cutoffDateStr)));
+
+  // KPIs (always show both tokens and cost, regardless of chart metric toggle)
+  const totalTokens = sum(filtered, "total_tokens");
+  const totalCost = sum(filtered, "estimated_cost");
+  const totalCalls = sum(filtered, "calls");
+  const coverage = computeCostCoverage(filtered);
+  const coverageWarn = totalCalls > 0 && !coverage.isComplete;
+  const nProjects = new Set(filtered.map(r => r.project)).size;
+  const nModels = new Set(filtered.map(r => r.model)).size;
+  const nUsers = new Set(filtered.map(r => r.user)).size;
+  const dates = filtered.map(r => r.date).filter(Boolean).sort();
+  const plural = (count, one, many) => T(count === 1 ? one : many, { count: fmt(count) });
+  document.getElementById("scope-summary").textContent = dates.length
+    ? T("From {from} to {to}, across {projects}, {models} and {users}.", {
+        from: dates[0], to: dates[dates.length - 1],
+        projects: plural(nProjects, "{count} project", "{count} projects"),
+        models: plural(nModels, "{count} model", "{count} models"),
+        users: plural(nUsers, "{count} user", "{count} users"),
+      })
+    : "";
+  renderLedger({ totalTokens, totalCost, totalCalls, coverage, coverageWarn });
+  const excludedCount = Object.entries(FILTER_KINDS)
+    .reduce((count, [kind, cfg]) => count + cfg.order.filter(value => loadExcluded(kind).has(value)).length, 0);
+  const sidebarBadge = document.getElementById("sidebar-badge");
+  sidebarBadge.hidden = !excludedCount;
+  sidebarBadge.textContent = T("{count} excluded", { count: excludedCount });
+  publishState({ metric, dateFilter, latestDate: GLOBAL_MAX_DATE, firstDate: dates[0] || null, lastDate: dates[dates.length - 1] || null, excludedCount });
+
+  // Top projects
+  const byProject = groupSum(filtered, r => r.project, valKey);
+  const topProjects = Array.from(byProject.entries()).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  drawChart("fig_project", [{
+    x: topProjects.map(p => p[1]), y: topProjects.map(p => p[0]),
+    type: "bar", orientation: "h", marker: { color: OKABE_ITO.blue },
+    text: topProjects.map(p => fmtVal(p[1])), textposition: "outside", cliponaxis: false,
+    hovertemplate: "%{y}: %{x:,} " + unitLabel + "<extra></extra>",
+  }], {
+    title: { text: metric === "cost" ? T("Top Projects by Estimated Cost") : T("Top Projects by Total Tokens") },
+    xaxis: { title: { text: valAxisTitle } },
+    yaxis: { title: { text: projectAxisTitle }, autorange: "reversed" },
+    margin: { l: 260, r: 60 },
+  }, { responsive: true });
+
+  // Ranked models stay readable when the selection contains many models.
+  const byModel = groupSum(filtered, r => r.model, valKey);
+  const modelEntries = Array.from(byModel.entries()).sort((a, b) => b[1] - a[1]);
+  const modelTotal = sum(filtered, valKey);
+  document.getElementById("fig_model").style.height = Math.max(320, modelEntries.length * 30 + 130) + "px";
+  drawChart("fig_model", [{
+    x: modelEntries.map(m => m[1]), y: modelEntries.map(m => m[0]), type: "bar", orientation: "h",
+    marker: { color: modelEntries.map(m => MODEL_COLORS[m[0]]) },
+    text: modelEntries.map(m => fmtVal(m[1]) + " (" + (modelTotal > 0 ? (100 * m[1] / modelTotal).toFixed(0) : 0) + "%)"),
+    textposition: "outside", cliponaxis: false,
+    hovertemplate: "%{y}: %{x:,} " + unitLabel + "<extra></extra>",
+  }], {
+    title: { text: metric === "cost" ? T("Estimated cost by model") : T("Token usage by model") },
+    showlegend: false, yaxis: { autorange: "reversed" }, margin: { l: 160, r: 100 },
+    xaxis: { title: { text: metric === "cost" ? T("Estimated USD") : T("Input + output tokens") } },
+  }, { responsive: true });
+
+  // Provider Mix - same `filtered` array (so it always reflects the current
+  // project/model/provider/date selection, including the Provider panel
+  // itself), grouped by the `provider` field derived once at build time by
+  // provider_classifier.py (never recomputed here). Uses PROVIDER_COLORS
+  // (fixed per provider name), also inherited by the model-level charts.
+  // "Other / Unknown" is rendered like any other provider - it is
+  // only absent from the chart when there are literally zero matching rows.
+  //
+  // A provider whose aggregate is exactly zero draws no pie slice and no
+  // label - most likely in Cost mode, where legacy exports carry no cost
+  // data at all and default to 0. The legend is therefore kept ON for this
+  // chart: it is the only remaining place a
+  // zero-valued provider - notably "Other / Unknown" - stays visible. If
+  // EVERY selected provider is zero there is no pie to draw at all, so an
+  // explicit no-data message naming those providers replaces it.
+  const byProvider = groupSum(filtered, r => r.provider, valKey);
+  const providerEntries = Array.from(byProvider.entries()).sort((a, b) => b[1] - a[1]);
+  renderProviderLegend("model-provider-legend", new Set(byProvider.keys()));
+  const providerTotal = providerEntries.reduce((acc, p) => acc + p[1], 0);
+  const providerAllZero = providerEntries.length > 0 && providerTotal <= 0;
+  const providerEmptyText = T(metric === "cost"
+    ? "No estimated cost data for the selected providers<br>({providers})<br>These rows have no recorded cost - switch to Tokens to see them."
+    : "No token data for the selected providers<br>({providers})", { providers: providerEntries.map(p => escapeHtml(p[0])).join(", ") });
+  drawChart("fig_provider", providerAllZero ? [] : [{
+    labels: providerEntries.map(p => p[0]), values: providerEntries.map(p => p[1]), type: "pie", hole: 0.4,
+    marker: { colors: providerEntries.map(p => PROVIDER_COLORS[p[0]] || "#8c959f") },
+    textinfo: "percent", textposition: "inside",
+    texttemplate: providerEntries.map(p => providerTotal > 0 && p[1] / providerTotal >= 0.05 ? "%{percent}" : ""),
+    customdata: providerEntries.map(p => fmtVal(p[1])),
+    hovertemplate: "%{label}: %{value:,} " + unitLabel + " (%{percent})<extra></extra>",
+  }], {
+    title: { text: metric === "cost" ? T("Cost share by provider (inferred)") : T("Token share by provider (inferred)") },
+    showlegend: true,
+    annotations: providerAllZero
+      ? [{ text: providerEmptyText, showarrow: false, x: 0.5, y: 0.5, xref: "paper", yref: "paper", align: "center" }]
+      : [],
+  }, { responsive: true });
+  // Test-only hooks (mirrors the existing window.__debugValueEntries
+  // pattern below) - let the Node DOM harness/pytest assert on the actual
+  // filtered/aggregated data without needing a real Plotly renderer.
+  window.__debugProviderEntries = providerEntries;
+  window.__debugProviderAllZero = providerAllZero;
+  window.__debugFilteredCount = filtered.length;
+
+  // Overview insights: call out the top project and top model in plain language
+  const insightOverview = document.getElementById("insight-overview");
+  if (insightOverview) {
+    const bits = [];
+    if (topProjects.length) {
+      const selectedTotal = sum(filtered, valKey);
+      const topShare = selectedTotal > 0 ? (100 * topProjects[0][1] / selectedTotal).toFixed(0) : 0;
+      bits.push(`<span>${T("<b>{project}</b> accounts for <b>{share}%</b> of selected {unit}.", { project: escapeHtml(topProjects[0][0]), share: topShare, unit: escapeHtml(unitLabel) })}</span>`);
+    }
+    if (modelEntries.length) {
+      const selectedTotal = sum(filtered, valKey);
+      const topModelShare = selectedTotal > 0 ? (100 * modelEntries[0][1] / selectedTotal).toFixed(0) : 0;
+      bits.push(`<span>${T("Leading model: <b>{model}</b> ({share}%).", { model: escapeHtml(modelEntries[0][0]), share: topModelShare })}</span>`);
+    }
+    insightOverview.innerHTML = bits.length ? '<div class="insight"><span>' + bits.join(" ") + '</span></div>' : "";
+  }
+
+  // Trend over time
+  const granularity = getTrendGranularity();
+  updateTrendGranularityButtons(granularity);
+  const trendUnit = granularity === "day" ? "day" : granularity === "week" ? "week" : "month";
+  const byDate = groupSum(filtered, r => trendBucket(r.date, granularity), valKey);
+  const dateEntries = Array.from(byDate.entries()).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const trendUnitLabel = T(trendUnit);
+  const trendTitle = metric === "cost"
+    ? T("Estimated Cost Over Time (by {unit})", { unit: trendUnitLabel })
+    : T("Token Usage Over Time (by {unit})", { unit: trendUnitLabel });
+  const trendAxisTitle = granularity === "day"
+    ? T("Date (calendar day)")
+    : granularity === "week" ? T("Week starting (Monday)") : T("Month (calendar)");
+  // Fixed date format in every language (yyyy-MM-dd; months as yyyy-MM).
+  const trendDateFormat = granularity === "month" ? "%Y-%m" : "%Y-%m-%d";
+  const trendDateAxis = { type: "date", tickformat: trendDateFormat, hoverformat: trendDateFormat, ...(granularity === "month" ? { dtick: "M1" } : {}) };
+  const peakValue = dateEntries.reduce((peak, d) => Math.max(peak, d[1]), 0);
+  drawChart("fig_trend", [{
+    x: dateEntries.map(d => d[0]), y: dateEntries.map(d => d[1]), type: "scatter", mode: "lines+markers+text",
+    line: { color: OKABE_ITO.blue, width: 2.5 }, marker: { size: 6 }, fill: "tozeroy", fillcolor: "rgba(0,114,178,0.10)",
+    text: dateEntries.map((d, i) => i === dateEntries.length - 1 || d[1] === peakValue ? fmtVal(d[1]) : ""),
+    textposition: dateEntries.map((d, i) => i === dateEntries.length - 1 ? "top left" : "top center"),
+    cliponaxis: false,
+    hovertemplate: "%{x}: %{y:,} " + unitLabel + "<extra></extra>",
+  }], { title: { text: trendTitle }, xaxis: { ...trendDateAxis, title: { text: trendAxisTitle } }, yaxis: { title: { text: valAxisTitle } } }, { responsive: true });
+
+  // Trend insight: flag the single biggest period-over-period jump, if any
+  const insightTrends = document.getElementById("insight-trends");
+  if (insightTrends) {
+    if (dateEntries.length >= 2) {
+      let maxJumpIdx = -1, maxJump = 0;
+      for (let i = 1; i < dateEntries.length; i++) {
+        const jump = dateEntries[i][1] - dateEntries[i - 1][1];
+        if (jump > maxJump) { maxJump = jump; maxJumpIdx = i; }
+      }
+      insightTrends.innerHTML = maxJumpIdx > 0
+        ? `<div class="insight"><span>&#128640;</span><span>${T("Biggest {unit} increase: <b>{period}</b> rose to <b>{value}</b> (up {jump} from the previous {unit}).", { unit: trendUnitLabel, period: escapeHtml(dateEntries[maxJumpIdx][0]), value: fmtVal(dateEntries[maxJumpIdx][1]), jump: fmtVal(maxJump) })}</span></div>`
+        : `<div class="insight"><span>&#128200;</span><span>${T("Usage held roughly steady across the selected date range - no single large {unit} spike.", { unit: trendUnitLabel })}</span></div>`;
+    } else {
+      insightTrends.innerHTML = `<div class="insight"><span>&#8505;</span><span>${T("Not enough {units} in the current selection to show a trend - widen the date range or choose a finer grouping.", { units: T({ day: "days", week: "weeks", month: "months" }[trendUnit]) })}</span></div>`;
+    }
+  }
+
+  // Model mix per top project (stacked)
+  const topProjectNames = topProjects.map(p => p[0]);
+  const modelsSet = new Set(filtered.filter(r => topProjectNames.includes(r.project)).map(r => r.model));
+  const stackTraces = Array.from(modelsSet).sort().map(model => {
+    const perProject = topProjectNames.map(proj => sum(filtered.filter(r => r.project === proj && r.model === model), valKey));
+    return {
+      name: model, x: topProjectNames, y: perProject, type: "bar",
+      marker: { color: MODEL_MIX_COLORS[model], line: { color: chartTheme().bg, width: 1 } },
+      text: perProject.map(v => v > 0 ? fmtVal(v) : ""), textposition: "inside", insidetextanchor: "middle",
+      hovertemplate: "%{x}<br>" + model + ": %{y:,} " + unitLabel + "<extra></extra>",
+    };
+  });
+  drawChart("fig_stack", stackTraces, {
+    barmode: "stack", title: { text: T("Model Mix per Top Project (stacked by model)") },
+    xaxis: { title: { text: projectAxisTitle }, tickangle: -35 },
+    yaxis: { title: { text: valAxisTitle } },
+    legend: { orientation: "h", x: 0, y: 0, yref: "container", yanchor: "bottom", traceorder: "normal", entrywidth: 220 },
+  }, { responsive: true });
+
+  // Token category composition - ALWAYS raw token counts (not cost), since these five
+  // categories are independent counters that are not individually costed in this export.
+  // See TOKEN_CATEGORIES/computeTokenComposition() and the card's info-icon for the full
+  // "these don't sum to total_tokens or to cost" caveat.
+  const composition = computeTokenComposition(filtered);
+  drawChart("fig_token_composition", [{
+    x: TOKEN_CATEGORIES.map(c => T(c.label)), y: TOKEN_CATEGORIES.map(c => composition.totals[c.key]),
+    type: "bar", marker: { color: TOKEN_CATEGORIES.map(c => c.color) },
+    text: TOKEN_CATEGORIES.map(c => fmtCompact(composition.totals[c.key])), textposition: "outside", cliponaxis: false,
+    hovertemplate: T("%{x}: %{y:,} tokens") + "<extra></extra>",
+  }], {
+    title: { text: T("Token categories (independent counters)") },
+    xaxis: { title: { text: T("Token category") } },
+    yaxis: { title: { text: T("Tokens (always raw counts)") } },
+  }, { responsive: true });
+  const compositionNote = document.getElementById("composition-note");
+  if (compositionNote) {
+    compositionNote.innerHTML = composition.excludedCalls > 0
+      ? T("{included} of {total} calls in this selection have a token-category breakdown; the remaining {excluded} come from an export that never recorded these categories and are excluded from the totals above (not counted as zero).", { included: fmt(composition.includedCalls), total: fmt(composition.includedCalls + composition.excludedCalls), excluded: fmt(composition.excludedCalls) })
+      : T("All {count} calls in this selection have a token-category breakdown.", { count: fmt(composition.includedCalls) });
+  }
+
+  // Value for money: tokens per dollar by model (aggregate, not per-row average, so heavy
+  // users of a model don't get diluted/inflated by one-off outlier rows). This is a pricing
+  // ratio, not a quality measure - see the info-icon tooltip on the card for the full caveat.
+  // Numerator/denominator safety: total_tokens and estimated_cost are both aggregated PER
+  // ROW (over that row's `calls`), so a row's cost coverage can only be trusted to cover its
+  // own tokens as a whole - a "partial" row (some but not all of its calls have confirmed
+  // cost) cannot be safely split into a "confirmed" slice of tokens vs cost without assuming
+  // an even distribution across calls that isn't guaranteed. To avoid inflating tok/$ with
+  // tokens whose matching cost isn't actually confirmed, the ratio is built ONLY from rows
+  // with cost_coverage === "full" (every call in that row has confirmed cost) - "none"/
+  // "partial"/"unknown" rows are excluded from both the numerator and the denominator
+  // entirely, never just one side. Models are only ranked here when they have SOME full-
+  // coverage rows with confirmed cost (modelCost > 0), which also rules out a divide-by-zero
+  // in the tpd ratio below. A model can still be ranked while its OVERALL cost coverage
+  // (across every one of its rows, not just the full-coverage ones used in the ratio) is
+  // <100% - in that case the ratio is accurate for the confirmed subset it's computed from,
+  // but is flagged with a coverage note since it may not represent that model's full usage.
+  const modelRows = new Map();
+  for (const r of filtered) {
+    if (!modelRows.has(r.model)) modelRows.set(r.model, []);
+    modelRows.get(r.model).push(r);
+  }
+  const fullCoverageRows = filtered.filter(r => r.cost_coverage === "full");
+  const modelTokens = groupSum(fullCoverageRows, r => r.model, "total_tokens");
+  const modelCost = groupSum(fullCoverageRows, r => r.model, "estimated_cost");
+  const modelCalls = groupSum(fullCoverageRows, r => r.model, "calls");
+  const valueEntries = Array.from(modelTokens.keys())
+    .filter(m => (modelCost.get(m) || 0) > 0)
+    .map(m => {
+      const modelCoverage = computeCostCoverage(modelRows.get(m) || []);
+      return {
+        model: m, tpd: modelTokens.get(m) / modelCost.get(m), calls: modelCalls.get(m) || 0,
+        coverageComplete: modelCoverage.isComplete,
+      };
+    })
+    .sort((a, b) => b.tpd - a.tpd);
+  // Test-only introspection hook (not used by any production UI code): lets
+  // the DOM test harness assert on the computed ranking - e.g. that a model
+  // with zero confirmed cost across every one of its calls is excluded here
+  // entirely (never shown with an infinite/undefined tok/$ ratio) - without
+  // needing to parse rendered chart markup.
+  window.__debugValueEntries = valueEntries;
+  drawChart("fig_value", [{
+    x: valueEntries.map(v => v.tpd), y: valueEntries.map(v => v.model + (v.coverageComplete ? "" : " *")),
+    type: "bar", orientation: "h", marker: { color: valueEntries.map(v => MODEL_COLORS[v.model]) },
+    text: valueEntries.map(v => T("{value} tok/$", { value: fmtCompact(v.tpd) }) + (v.coverageComplete ? "" : " *")),
+    textposition: "outside", cliponaxis: false,
+    hovertemplate: valueEntries.map(v => T(v.coverageComplete
+      ? "{model}: %{x:,.0f} tokens per $ spent ({calls} calls)"
+      : "{model}: %{x:,.0f} tokens per $ spent ({calls} calls) (this model also has some rows with incomplete cost data - ratio above is computed only from this model's rows with fully confirmed cost, and may not reflect its full usage)",
+      { model: v.model, calls: fmt(v.calls) }) + "<extra></extra>"),
+  }], {
+    title: { text: T("Pricing efficiency by model") },
+    xaxis: { title: { text: T("Tokens per estimated USD (confirmed calls)") } },
+    yaxis: { title: { text: T("Model (tokens per dollar)") }, autorange: "reversed" },
+    margin: { l: 160, r: 140 },
+  }, { responsive: true });
+  renderProviderLegend("value-provider-legend", new Set(valueEntries.map(v => MODEL_PROVIDERS.get(v.model))));
+
+  // Coverage insight: a visible warning whenever ANY call in the current selection lacks
+  // confirmed cost data, so a $0/"cheap" cost figure is never mistaken for a confirmed one.
+  const insightCoverage = document.getElementById("insight-coverage");
+  if (insightCoverage) {
+    if (totalCalls === 0) {
+      insightCoverage.innerHTML = "";
+    } else if (coverage.isComplete) {
+      insightCoverage.innerHTML = `<div class="insight good"><span>&#9989;</span><span>${T("Cost data is confirmed for <b>100%</b> of the {count} calls in the current selection - the Est. cost figures above should be reliable estimates.", { count: fmt(totalCalls) })}</span></div>`;
+    } else {
+      const parts = [];
+      if (coverage.unknownCalls > 0) parts.push(T("{count} call(s) ({pct}%) come from an export made before cost-coverage tracking existed (unknown coverage)", { count: fmt(coverage.unknownCalls), pct: Math.round(coverage.pctUnknown) }));
+      if (coverage.missingKnownCalls > 0) parts.push(T("{count} call(s) ({pct}%) are confirmed to have NO recorded cost data", { count: fmt(coverage.missingKnownCalls), pct: Math.round(coverage.pctMissingKnown) }));
+      insightCoverage.innerHTML = `<div class="insight warn"><span>&#9888;&#65039;</span><span>${T("<b>Cost data is incomplete</b> for the current selection: {details}. Est. cost and Value-for-Money figures below likely <b>understate</b> true spend - do not read a low/zero cost as confirmed cheap or free.", { details: parts.join(T("; ")) })}</span></div>`;
+    }
+  }
+
+  // Value insight: name the best and worst tok/$ models with enough data to be meaningful (5+ calls)
+  const insightValue = document.getElementById("insight-value");
+  if (insightValue) {
+    const reliableValue = valueEntries.filter(v => v.calls >= 5);
+    if (reliableValue.length >= 2) {
+      const best = reliableValue[0], worst = reliableValue[reliableValue.length - 1];
+      const multiple = (best.tpd / worst.tpd).toFixed(1);
+      const skewed = !best.coverageComplete || !worst.coverageComplete;
+      const valueText = T(skewed
+        ? "<b>{best}</b> gives the most tokens per dollar ({bestValue} tok/$), about <b>{multiple}&times;</b> more than <b>{worst}</b> ({worstValue} tok/$) among models with 5+ calls. Note: at least one of these models has incomplete cost-data coverage in this selection, so this comparison may be skewed."
+        : "<b>{best}</b> gives the most tokens per dollar ({bestValue} tok/$), about <b>{multiple}&times;</b> more than <b>{worst}</b> ({worstValue} tok/$) among models with 5+ calls.",
+        { best: escapeHtml(best.model), bestValue: fmtCompact(best.tpd), multiple, worst: escapeHtml(worst.model), worstValue: fmtCompact(worst.tpd) });
+      insightValue.innerHTML = `<div class="insight good"><span>&#128181;</span><span>${valueText}</span></div>`;
+    } else {
+      insightValue.innerHTML = `<div class="insight"><span>&#8505;</span><span>${T("Not enough models with 5+ calls in the current selection for a reliable value comparison.")}</span></div>`;
+    }
+  }
+
+  // Work patterns: transparent rule-based themes from task summaries
+  const taskData = HAS_TASKS
+    ? filtered.filter(r => r.task_summary).map(r => ({ ...r, theme: inferTaskTheme(r.task_summary) }))
+    : [];
+  const patternsNote = document.getElementById("work-patterns-note");
+  if (patternsNote) {
+    patternsNote.innerHTML = taskData.length
+      ? T("Themes are inferred from task-summary keywords; unclassified summaries appear as <b>Other</b>. Use this as a workflow signal, not a productivity score.")
+      : T("No task summaries are available. Re-run <code>extract_usage.py</code> without <code>--exclude-task-summary</code> (and without <code>--omit-task-summaries</code> at build time) to populate Work patterns.");
+  }
+
+  const themeTimeMap = new Map();
+  for (const r of taskData) {
+    const bucket = trendBucket(r.date, granularity);
+    if (!themeTimeMap.has(bucket)) themeTimeMap.set(bucket, new Map());
+    const themeValues = themeTimeMap.get(bucket);
+    themeValues.set(r.theme, (themeValues.get(r.theme) || 0) + (r[valKey] || 0));
+  }
+  const themeBuckets = Array.from(themeTimeMap.keys()).sort();
+  const themeTimeTraces = TASK_THEME_ORDER.map(theme => ({
+    name: T(theme),
+    x: themeBuckets,
+    y: themeBuckets.map(bucket => themeTimeMap.get(bucket).get(theme) || 0),
+    type: "bar",
+    marker: { color: TASK_THEME_COLORS[theme] },
+    hovertemplate: "%{x}<br>" + T(theme) + ": %{y:,} " + unitLabel + "<extra></extra>",
+  })).filter(trace => trace.y.some(v => v > 0));
+  drawChart("fig_theme_time", themeTimeTraces, {
+    barmode: "stack",
+    title: { text: T("Inferred Task Themes Over Time (by {unit})", { unit: trendUnitLabel }) },
+    xaxis: { ...trendDateAxis, title: { text: trendAxisTitle } },
+    yaxis: { title: { text: valAxisTitle } },
+  }, { responsive: true });
+
+  const themeModels = MODEL_ORDER.filter(model => taskData.some(r => r.model === model));
+  const themeModelValues = TASK_THEME_ORDER.map(theme =>
+    themeModels.map(model => taskData
+      .filter(r => r.theme === theme && r.model === model)
+      .reduce((total, r) => total + (r[valKey] || 0), 0))
+  );
+  drawChart("fig_theme_model", [{
+    x: themeModels,
+    y: TASK_THEME_ORDER.map(theme => T(theme)),
+    z: themeModelValues,
+    type: "heatmap",
+    colorscale: "Viridis",
+    zmin: 0,
+    zmax: themeModelValues.reduce((max, row) => row.reduce((m, value) => Math.max(m, value), max), 0) || 1,
+    text: themeModelValues.map(row => row.map(v => fmtVal(v))),
+    texttemplate: "%{text}",
+    hovertemplate: "%{y}<br>%{x}: %{z:,} " + unitLabel + "<extra></extra>",
+    colorbar: { title: { text: unitLabel } },
+  }], {
+    title: { text: T("Inferred Task Theme by Model") },
+    xaxis: { title: { text: T("Model") } },
+    yaxis: { title: { text: T("Inferred theme") } },
+    margin: { l: 150, b: 120 },
+  }, { responsive: true });
+
+  const modeValues = new Map();
+  for (const r of taskData) {
+    const mode = TASK_THEME_MODE[r.theme] || "Other";
+    modeValues.set(mode, (modeValues.get(mode) || 0) + (r[valKey] || 0));
+  }
+  const modeEntries = Array.from(modeValues.entries()).sort((a, b) => b[1] - a[1]);
+  drawChart("fig_work_mode", [{
+    labels: modeEntries.map(entry => T(entry[0])),
+    values: modeEntries.map(entry => entry[1]),
+    type: "pie",
+    hole: 0.48,
+    marker: { colors: modeEntries.map(entry => WORK_MODE_COLORS[entry[0]] || UNKNOWN_COLOR) },
+    textinfo: "label+percent",
+    texttemplate: "%{label}<br>%{percent} (%{value:.3s})",
+    hovertemplate: "%{label}: %{value:,} " + unitLabel + " (%{percent})<extra></extra>",
+  }], {
+    title: { text: T("Inferred Work-mode Balance") },
+    showlegend: false,
+  }, { responsive: true });
+
+  // By user (only if multi-user)
+  if (document.getElementById("fig_user")) {
+    const byUser = groupSum(filtered, r => r.user, valKey);
+    const userEntries = Array.from(byUser.entries()).sort((a, b) => b[1] - a[1]);
+    drawChart("fig_user", [{
+      x: userEntries.map(u => u[0]), y: userEntries.map(u => u[1]), type: "bar", marker: { color: OKABE_ITO.blue },
+      text: userEntries.map(u => fmtVal(u[1])), textposition: "outside", cliponaxis: false,
+      hovertemplate: "%{x}: %{y:,} " + unitLabel + "<extra></extra>",
+    }], { title: { text: metric === "cost" ? T("Estimated Cost by User") : T("Total Tokens by User") }, xaxis: { title: { text: T("User") } }, yaxis: { title: { text: valAxisTitle } } }, { responsive: true });
+  }
+
+  // Reasoning effort mix - higher effort burns more reasoning tokens & costs more
+  const effortOrder = ["none", "low", "medium", "high", "n/a"];
+  const byEffort = groupSum(filtered, r => r.reasoning_effort || "n/a", valKey);
+  const effortRank = effort => effortOrder.includes(effort) ? effortOrder.indexOf(effort) : effortOrder.length;
+  const effortEntries = Array.from(byEffort.entries()).sort((a, b) => effortRank(a[0]) - effortRank(b[0]));
+  if (document.getElementById("fig_effort")) {
+    drawChart("fig_effort", [{
+      x: effortEntries.map(e => T(e[0])), y: effortEntries.map(e => e[1]), type: "bar",
+      marker: { color: effortEntries.map(e => EFFORT_COLORS[e[0]] || UNKNOWN_COLOR) },
+      text: effortEntries.map(e => fmtVal(e[1])), textposition: "outside", cliponaxis: false,
+      hovertemplate: T("%{x} effort: %{y:,} {unit}", { unit: unitLabel }) + "<extra></extra>",
+    }], {
+      title: { text: metric === "cost" ? T("Estimated Cost by Reasoning Effort") : T("Tokens by Reasoning Effort") },
+      xaxis: { title: { text: T("Configured reasoning effort") } }, yaxis: { title: { text: valAxisTitle } },
+    }, { responsive: true });
+  }
+
+  // Top tasks table (always shown by tokens + cost together)
+  if (HAS_TASKS) {
+    const byTask = new Map();
+    for (const r of filtered) {
+      if (!r.task_summary) continue;
+      const k = r.project + "||" + r.task_summary + "||" + (r.session_id || "");
+      if (!byTask.has(k)) byTask.set(k, { project: r.project, task: r.task_summary, sessionId: r.session_id, tokens: 0, cost: 0 });
+      const t = byTask.get(k);
+      t.tokens += r.total_tokens;
+      t.cost += r.estimated_cost;
+    }
+    taskTableRows = Array.from(byTask.values());
+    if (!taskSortKey) taskSortKey = metric === "cost" ? "cost" : "tokens";
+    renderTaskTable();
+  }
+}
+
+function setAll(kind, checked) {
+  const order = FILTER_KINDS[kind].order;
+  const excluded = checked ? new Set() : new Set(order);
+  saveExcluded(kind, excluded);
+  render();
+}
+
+function applySidebarState(collapsed) {
+  const layout = document.getElementById("layout");
+  const panel = document.getElementById("sidebar-shell");
+  if (window.matchMedia("(max-width: 760px)").matches) {
+    document.getElementById("usage-toolbar").after(panel);
+  } else {
+    layout.insertBefore(panel, document.getElementById("dashboard-main"));
+  }
+  const icon = document.getElementById("sidebar-toggle-icon");
+  const btn = document.getElementById("sidebar-toggle");
+  layout.classList.toggle("sidebar-collapsed", collapsed);
+  icon.innerHTML = collapsed ? "&raquo;" : "&laquo;";
+  btn.title = collapsed ? T("Show the Projects, Models, and Providers filter panel") : T("Hide the Projects, Models, and Providers filter panel");
+  btn.setAttribute("aria-expanded", String(!collapsed));
+  btn.setAttribute("aria-label", collapsed ? T("Show filters") : T("Hide filters"));
+  document.getElementById("sidebar-toggle-label").textContent = collapsed ? T("Filters") : T("Hide filters");
+  publishState({ sidebarOpen: !collapsed });
+}
+
+// Filter groups (project/model/provider) the user has collapsed; remembered like other filter state.
+function loadCollapsedPanels() {
+  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_PANELS) || "[]")); } catch (e) { return new Set(); }
+}
+function applyPanelState() {
+  const collapsed = loadCollapsedPanels();
+  Object.keys(FILTER_KINDS).forEach(kind => {
+    const body = document.getElementById(kind + "-panel-body");
+    body.hidden = collapsed.has(kind);
+    body.previousElementSibling.querySelector(".panel-toggle").setAttribute("aria-expanded", String(!collapsed.has(kind)));
+  });
+}
+function togglePanel(kind) {
+  const collapsed = loadCollapsedPanels();
+  collapsed.has(kind) ? collapsed.delete(kind) : collapsed.add(kind);
+  localStorage.setItem(STORAGE_KEY_PANELS, JSON.stringify(Array.from(collapsed)));
+  applyPanelState();
+}
+
+function toggleSidebar() {
+  const collapsed = document.getElementById("layout").classList.contains("sidebar-collapsed");
+  const next = !collapsed;
+  localStorage.setItem(STORAGE_KEY_SIDEBAR, next ? "1" : "0");
+  applySidebarState(next);
+  // The toggle can be used at any scroll position (the shell's Filters button stays in its tab bar);
+  // on narrow screens the opened panel sits above the content, so bring it into view.
+  // (The sticky desktop sidebar is already in view.)
+  if (!next) document.getElementById("sidebar-shell").scrollIntoView({ block: "nearest" });
+  // Recompute chart label spacing after the available width changes.
+  scheduleChartRender();
+}
+
+let resizeTimer;
+function scheduleChartRender() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    // Reuse live traces so legend selections survive without rebuilding controls.
+    chartLayouts.forEach(({ layout, config }, id) => {
+      drawChart(id, document.getElementById(id).data, layout, config);
+    });
+  }, 180);
+}
+
+document.addEventListener("change", (e) => {
+  const kind = Object.keys(FILTER_KINDS).find(k => e.target.classList.contains(FILTER_KINDS[k].checkboxClass));
+  if (!kind) return;
+  const excluded = loadExcluded(kind);
+  if (e.target.checked) excluded.delete(e.target.value); else excluded.add(e.target.value);
+  saveExcluded(kind, excluded);
+  render();
+});
+
+function makeChartHelpAccessible() {
+  document.querySelectorAll(".info-icon").forEach(icon => {
+    const details = document.createElement("details");
+    details.className = "chart-help";
+    const summary = document.createElement("summary");
+    summary.textContent = T("About this chart");
+    const explanation = document.createElement("p");
+    explanation.textContent = icon.title;
+    details.appendChild(summary);
+    details.appendChild(explanation);
+    icon.replaceWith(details);
+  });
+}
+
+// Translate the static markup once. Filter item names are data, so they are put back afterwards.
+const filterNames = Array.from(document.querySelectorAll(".proj-name"), element => [element, element.textContent]);
+i18n.translateDom();
+filterNames.forEach(([element, text]) => { element.textContent = text; });
+const generatedAt = document.getElementById("generated-at");
+generatedAt.textContent = T("Generated {time}", { time: generatedAt.dataset.time });
+makeChartHelpAccessible();
+applyPanelState();
+const smallScreen = window.matchMedia("(max-width: 760px)");
+applySidebarState(smallScreen.matches || localStorage.getItem(STORAGE_KEY_SIDEBAR) === "1");
+smallScreen.addEventListener("change", () => {
+  applySidebarState(smallScreen.matches || localStorage.getItem(STORAGE_KEY_SIDEBAR) === "1");
+  scheduleChartRender();
+});
+window.addEventListener("resize", scheduleChartRender);
+// The desktop shell sets data-theme on <html> and calls this when the appearance changes.
+window.applyTheme = () => { applyProviderColors(); render(); };
+render();
+</script>
+</body>
+</html>
