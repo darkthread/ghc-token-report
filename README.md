@@ -1,5 +1,7 @@
 # GitHub Copilot Token Report
 
+**繁體中文 | [English](README.en.md)**
+
 <img src="assets/app-icon.png" alt="Copilot Token Report 專案圖示：對話框與用量長條圖" width="96" height="96">
 
 本專案移植自 [microsoft/ghc-cli-dashboard](https://github.com/microsoft/ghc-cli-dashboard)，將 GitHub Copilot CLI 用量儀表板改製為 .NET 桌面工具，方便在 Windows 上直接檢視本機用量資料。除了用量報表，也可從「任務明細」開啟工作階段 (Session) 的對話內容。
